@@ -86,6 +86,11 @@ try {
     Write-Output "[STUDIO] Cargando configuracion del assessment..."
     $cfg = Get-Content -LiteralPath $ConfigJsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
+    # Desbloquear automaticamente DLLs y scripts si se descargo como .ZIP desde internet
+    $monkeyEngineFolder = Split-Path -Parent (Split-Path -Parent $MonkeyModulePath)
+    Get-ChildItem -Path $monkeyEngineFolder -Recurse -File -Include *.dll,*.ps1,*.psm1,*.psd1,*.cs -ErrorAction SilentlyContinue |
+        Unblock-File -ErrorAction SilentlyContinue
+
     Write-Output "[STUDIO] Importando motor desde: $MonkeyModulePath"
     Import-Module -Name $MonkeyModulePath -Force -Verbose:$false -ErrorAction Stop
     $VerbosePreference = 'Continue'

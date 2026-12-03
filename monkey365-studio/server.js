@@ -1263,6 +1263,17 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  server.on('error', (err) => {
+    if (err && err.code === 'EADDRINUSE') {
+      console.log(`\n=============================================================`);
+      console.log(`  Compucad Assessment 365 YA ESTA ACTIVO en:`);
+      console.log(`  http://localhost:${PORT}`);
+      console.log(`=============================================================\n`);
+      process.exit(0);
+    }
+    throw err;
+  });
+
   server.listen(PORT, '127.0.0.1', () => {
     console.log(`\n=============================================================`);
     console.log(`  Compucad Assessment 365 activo en: http://localhost:${PORT}`);
