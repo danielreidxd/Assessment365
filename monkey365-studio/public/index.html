@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compucad Assessment 365</title>
+  <link rel="icon" type="image/png" href="/compucad-logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-mesh"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar glass-panel">
+      <div class="brand-block">
+        <img src="/compucad-logo.png" alt="Compucad" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">Compucad Assessment 365</h1>
+          <p class="brand-subtitle" id="engineStatusLabel">Conectando con el motor de evaluación</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-view="wizard">Nuevo assessment</button>
+        <button type="button" class="nav-tab" data-view="console">
+          Ejecución <span id="liveBadge" class="live-dot"></span>
+        </button>
+        <button type="button" class="nav-tab" data-view="dashboard">Resultados</button>
+        <button type="button" class="nav-tab" data-view="history">Historial</button>
+      </nav>
+    </header>
+
+    <!-- Vista 1: Asistente de assessment -->
+    <section id="view-wizard" class="studio-view active">
+      <div class="wizard-grid">
+        <div class="wizard-steps-col">
+
+          <div class="glass-panel step-section">
+            <div class="step-header">
+              <div class="step-title-group">
+                <div class="step-number">01</div>
+                <div>
+                  <h2 class="step-title">Cliente, identificación y entorno</h2>
+                  <p class="step-desc">Asigna el cliente, nombra el assessment y elige la plataforma objetivo.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Identificacion obligatoria de Cliente y Nombre de Assessment -->
+            <div class="form-row" style="margin-top:0;margin-bottom:18px;">
+              <div class="field" id="existingClientSelectWrap" style="display:none;">
+                <label for="clientModeSelect">Cliente <span class="req-mark">(obligatorio)</span></label>
+                <select id="clientModeSelect" class="select"></select>
+              </div>
+              <div class="field" id="newClientInputWrap">
+                <label for="clientNameInput" id="clientNameLabel">Nombre del cliente <span class="req-mark">(obligatorio)</span></label>
+                <input id="clientNameInput" class="input" type="text" placeholder="Ej. Compucad" autocomplete="off" />
+                <div id="clientValidationMsg" class="validation-msg">Ingresa o selecciona el cliente a evaluar.</div>
+              </div>
+              <div class="field">
+                <label for="scanTitleInput">Nombre del assessment <span class="req-mark">(obligatorio)</span></label>
+                <input id="scanTitleInput" class="input" type="text" placeholder="Ej. Auditoría Trimestral Q4" />
+                <div id="titleValidationMsg" class="validation-msg">Asigna un nombre identificador al assessment antes de iniciar.</div>
+              </div>
+              <div class="field">
+                <label for="clientLogoFileInput">Logo del cliente para portada (opcional)</label>
+                <input id="clientLogoFileInput" class="input" type="file" accept="image/*" style="padding:6px 10px;" />
+              </div>
+            </div>
+
+            <!-- Alerta de coincidencia aproximada de cliente (ej. Compucad vs Compucat) -->
+            <div id="clientSimilarityAlert" class="similarity-alert">
+              <div>
+                <div class="eyebrow" style="color:var(--accent);">Posible coincidencia de cliente</div>
+                <p id="clientSimilarityText" style="font-size:0.83rem;color:var(--text-main);margin-top:4px;"></p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;" id="clientSimilarityActions"></div>
+            </div>
+
+            <div class="platform-cards" id="platformCards" style="margin-top:16px;">
+              <div class="platform-card" data-instance="FullStack">
+                <div class="platform-tag">Integral</div>
+                <h3>Completo (Entra + 365 + Azure)</h3>
+                <p>Ejecuta las tres plataformas con todas sus reglas y consolida un único reporte.</p>
+              </div>
+              <div class="platform-card selected" data-instance="Microsoft365">
+                <div class="platform-tag">SaaS</div>
+                <h3>Microsoft 365</h3>
+                <p>Exchange Online, SharePoint, OneDrive, Teams, Purview y Fabric.</p>
+              </div>
+              <div class="platform-card" data-instance="Azure">
+                <div class="platform-tag">IaaS / PaaS</div>
+                <h3>Microsoft Azure</h3>
+                <p>Suscripciones, redes, storage, máquinas virtuales, SQL, Key Vault y RBAC.</p>
+              </div>
+              <div class="platform-card" data-instance="EntraID">
+                <div class="platform-tag">Identidad</div>
+                <h3>Microsoft Entra ID</h3>
+                <p>Usuarios, roles privilegiados, MFA, acceso condicional y aplicaciones.</p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="environmentSelect">Nube</label>
+                <select id="environmentSelect" class="select">
+                  <option value="AzurePublic">Azure Public (comercial)</option>
+                  <option value="AzureUSGovernment">Azure US Government</option>
+                  <option value="AzureChina">Azure China</option>
+                  <option value="AzureGermany">Azure Germany</option>
+                </select>
+              </div>
+              <div class="field" id="includeEntraWrap" style="justify-content:flex-end;">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="includeEntraCheck" checked />
+                  <span>Incluir evaluación de Entra ID</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row" id="azureScopeRow" style="display:none;">
+              <div class="field" style="justify-content:flex-end;">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="allSubscriptionsCheck" checked />
+                  <span>Todas las suscripciones disponibles</span>
+                </label>
+              </div>
+              <div class="field" id="specificSubsField" style="display:none;">
+                <label for="subscriptionsInput">IDs de suscripción (separados por coma)</label>
+                <input id="subscriptionsInput" class="input" type="text" placeholder="00000000-0000-0000-0000-000000000000" />
+              </div>
+              <div class="field">
+                <label for="resourceGroupsInput">Resource groups (opcional)</label>
+                <input id="resourceGroupsInput" class="input" type="text" placeholder="rg-prod, rg-network" />
+              </div>
+            </div>
+
+            <div class="form-row" id="m365ScopeRow">
+              <div class="field">
+                <label for="spoSitesInput">Sitios de SharePoint Online (opcional, separados por coma)</label>
+                <input id="spoSitesInput" class="input" type="text" placeholder="https://contoso.sharepoint.com/sites/finanzas" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel step-section">
+            <div class="step-header">
+              <div class="step-title-group">
+                <div class="step-number">02</div>
+                <div>
+                  <h2 class="step-title">Autenticación</h2>
+                  <p class="step-desc">Inicio de sesión interactivo, código de dispositivo o service principal.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-pills" id="authModePills">
+              <button type="button" class="auth-pill selected" data-auth="interactive">
+                <strong>Interactiva</strong>
+                <span>Ventana de inicio de sesión</span>
+              </button>
+              <button type="button" class="auth-pill" data-auth="devicecode">
+                <strong>Device code</strong>
+                <span>Código para el navegador</span>
+              </button>
+              <button type="button" class="auth-pill" data-auth="clientsecret">
+                <strong>Client secret</strong>
+                <span>App registration</span>
+              </button>
+              <button type="button" class="auth-pill" data-auth="certificate">
+                <strong>Certificado</strong>
+                <span>Archivo .pfx</span>
+              </button>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="tenantIdInput">Tenant ID o dominio</label>
+                <input id="tenantIdInput" class="input" type="text" placeholder="contoso.onmicrosoft.com" />
+              </div>
+              <div class="field auth-extra auth-interactive">
+                <label for="upnInput">Usuario sugerido (opcional)</label>
+                <input id="upnInput" class="input" type="email" placeholder="auditor@contoso.com" />
+              </div>
+              <div class="field auth-extra auth-sp" style="display:none;">
+                <label for="clientIdInput">Application (client) ID</label>
+                <input id="clientIdInput" class="input" type="text" placeholder="00000000-0000-0000-0000-000000000000" />
+              </div>
+              <div class="field auth-extra auth-secret" style="display:none;">
+                <label for="clientSecretInput">Client secret</label>
+                <input id="clientSecretInput" class="input" type="password" />
+              </div>
+              <div class="field auth-extra auth-cert" style="display:none;">
+                <label for="certPathInput">Ruta del certificado .pfx</label>
+                <input id="certPathInput" class="input" type="text" placeholder="C:\Certificados\monkey365.pfx" />
+              </div>
+              <div class="field auth-extra auth-cert" style="display:none;">
+                <label for="certPassInput">Contraseña del certificado</label>
+                <input id="certPassInput" class="input" type="password" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel step-section">
+            <div class="step-header">
+              <div class="step-title-group">
+                <div class="step-number">03</div>
+                <div>
+                  <h2 class="step-title">Servicios y collectors</h2>
+                  <p class="step-desc">Filtra por servicio o elige collectors individuales del catálogo.</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost btn-sm" id="selectAllServicesBtn">Seleccionar todo</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearServicesBtn">Limpiar</button>
+              </div>
+            </div>
+
+            <div class="service-chips" id="serviceChipsContainer"></div>
+
+            <div class="collector-toolbar">
+              <input id="collectorSearchInput" class="input" style="flex:1;min-width:220px;" type="text" placeholder="Buscar collector por nombre, ID o descripción" />
+              <label class="checkbox-pill">
+                <input type="checkbox" id="granularCollectorsToggle" />
+                <span>Selección individual</span>
+              </label>
+            </div>
+
+            <div id="granularCollectorsWrap" style="display:none;">
+              <div class="collectors-scroll" id="collectorsGrid"></div>
+            </div>
+          </div>
+
+          <div class="glass-panel step-section">
+            <div class="step-header">
+              <div class="step-title-group">
+                <div class="step-number">04</div>
+                <div>
+                  <h2 class="step-title">Marco normativo y ejecución</h2>
+                  <p class="step-desc">Benchmark contra el cual se evaluarán los datos recolectados.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="rulesetSelect">Ruleset</label>
+                <select id="rulesetSelect" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="threadsInput">Hilos (1 a 8)</label>
+                <input id="threadsInput" class="input" type="number" min="1" max="8" value="2" />
+              </div>
+              <div class="field">
+                <label for="auditorInput">Auditor</label>
+                <input id="auditorInput" class="input" type="text" placeholder="Equipo de seguridad" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+              <label class="checkbox-pill"><input type="checkbox" checked disabled /> <span>JSON (requerido)</span></label>
+              <label class="checkbox-pill"><input type="checkbox" class="extra-export" value="CSV" /> <span>CSV</span></label>
+              <label class="checkbox-pill"><input type="checkbox" class="extra-export" value="HTML" /> <span>HTML clásico</span></label>
+              <label class="checkbox-pill"><input type="checkbox" id="compressCheck" /> <span>Comprimir en ZIP</span></label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="glass-panel summary-sticky">
+          <div>
+            <div class="eyebrow">Resumen</div>
+            <h3 class="step-title" style="margin-top:4px;">Configuración del assessment</h3>
+          </div>
+
+          <dl class="summary-list">
+            <div><dt>Cliente</dt><dd id="sumClient">Pendiente</dd></div>
+            <div><dt>Assessment</dt><dd id="sumTitle">Pendiente</dd></div>
+            <div><dt>Objetivo</dt><dd id="sumInstance">Microsoft 365 + Entra ID</dd></div>
+            <div><dt>Autenticación</dt><dd id="sumAuth">Interactiva</dd></div>
+            <div><dt>Alcance</dt><dd id="sumCollectors">Todos los servicios</dd></div>
+            <div><dt>Benchmark</dt><dd id="sumRuleset">—</dd></div>
+          </dl>
+
+          <button type="button" class="btn btn-primary btn-block" id="startAssessmentBtn">Iniciar assessment</button>
+          <button type="button" class="btn btn-ghost btn-block" id="quickDemoBtn">Ver reporte de demostración</button>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="eyebrow">Equivalente en PowerShell</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="copyPsCmdBtn">Copiar</button>
+            </div>
+            <pre class="code-preview" id="psPreviewBox"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Vista 2: Ejecución -->
+    <section id="view-console" class="studio-view">
+      <div class="glass-panel step-section">
+        <div class="step-header">
+          <div>
+            <div class="eyebrow">Monitor</div>
+            <h2 class="step-title" style="margin-top:4px;">Ejecución en curso</h2>
+            <p class="step-desc" id="consoleStatusText">Sin ejecuciones activas.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="openFinishedReportBtn" style="display:none;">Abrir reporte generado</button>
+            <button type="button" class="btn btn-danger" id="stopAssessmentBtn" style="display:none;">Detener</button>
+          </div>
+        </div>
+
+        <div id="deviceCodeBanner" class="device-code-banner" style="display:none;">
+          <div>
+            <strong style="font-weight:600;">Autenticación con código de dispositivo</strong>
+            <p class="step-desc">Introduce este código en el portal de Microsoft para continuar.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span class="device-code-value" id="deviceCodeValue">--------</span>
+            <button type="button" class="btn btn-primary btn-sm" id="copyDeviceCodeBtn">Copiar y abrir portal</button>
+          </div>
+        </div>
+
+        <div class="console-box" id="liveConsoleBox">
+          <div class="log-line studio">[STUDIO] Configura un assessment y presiona "Iniciar assessment".</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista 3: Resultados -->
+    <section id="view-dashboard" class="studio-view">
+      <div class="glass-panel" style="padding:12px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1;">
+          <label for="dashboardScanSelect" class="eyebrow">Reporte</label>
+          <select id="dashboardScanSelect" class="select" style="min-width:320px;"></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" id="goUploadJsonBtn">Cargar JSON</button>
+          <button type="button" class="btn btn-primary" id="exportStandaloneHtmlBtn">Exportar HTML</button>
+        </div>
+      </div>
+
+      <div id="dashboardMountRoot"></div>
+    </section>
+
+    <!-- Vista 4: Historial -->
+    <section id="view-history" class="studio-view">
+      <div class="wizard-grid">
+        <div class="glass-panel step-section">
+          <div class="step-header">
+            <div>
+              <div class="eyebrow">Biblioteca por cliente</div>
+              <h2 class="step-title" style="margin-top:4px;">Auditorías guardadas</h2>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="historyClientFilter" class="select" style="padding:5px 10px;font-size:0.78rem;">
+                <option value="all">Todos los clientes</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="refreshHistoryBtn">Actualizar</button>
+            </div>
+          </div>
+          <div id="historyListContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+        <div class="glass-panel step-section">
+          <div class="eyebrow">Importar</div>
+          <h2 class="step-title" style="margin:4px 0 6px;">Resultado JSON de Monkey365</h2>
+          <p class="step-desc" style="margin-bottom:18px;">
+            Asocia el archivo <code>.json</code> a un cliente y asígnale un nombre. Se archivará por cliente con su fecha.
+          </p>
+
+          <div class="field" id="importClientSelectWrap" style="margin-bottom:12px;display:none;">
+            <label for="importClientSelect">Cliente <span class="req-mark">(obligatorio)</span></label>
+            <select id="importClientSelect" class="select"></select>
+          </div>
+
+          <div class="field" id="importClientInputWrap" style="margin-bottom:12px;">
+            <label for="importClientName">Nombre del cliente <span class="req-mark">(obligatorio)</span></label>
+            <input id="importClientName" class="input" type="text" placeholder="Ej. Compucad" autocomplete="off" />
+          </div>
+
+          <div id="importSimilarityAlert" class="similarity-alert" style="margin-bottom:12px;">
+            <div>
+              <div class="eyebrow" style="color:var(--accent);">Posible coincidencia</div>
+              <p id="importSimilarityText" style="font-size:0.8rem;color:var(--text-main);margin-top:3px;"></p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="importSimilarityActions"></div>
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="importCustomName">Nombre del assessment <span class="req-mark">(obligatorio)</span></label>
+            <input id="importCustomName" class="input" type="text" placeholder="Ej. Evaluación Inicial M365" />
+          </div>
+
+          <div class="field" style="margin-bottom:18px;">
+            <label for="importJsonFileInput">Archivo</label>
+            <input id="importJsonFileInput" class="input" type="file" accept=".json,application/json" />
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="importJsonBtn">Guardar por cliente y abrir</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/diagnostic-engine.js"></script>
+  <script src="/report-engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

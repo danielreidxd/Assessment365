@@ -1,0 +1,9 @@
+{
+  "name": "monkey365-studio",
+  "version": "1.0.0",
+  "description": "Entorno visual interactivo (Launcher + Dashboard + Exportador HTML) para Monkey365",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

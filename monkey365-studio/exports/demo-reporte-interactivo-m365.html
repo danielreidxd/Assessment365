@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo: Microsoft 365 &amp; Entra ID (CIS v7.0) — Compucad Assessment 365</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <style>/* ==========================================================================
+   Monkey365 Studio — Tema sobrio
+   Fondo: degradado difuminado ambar / azul / negro con grano de pelicula
+   ========================================================================== */
+
+:root {
+  --accent: #c9a25a;
+  --accent-soft: rgba(201, 162, 90, 0.14);
+  --accent-line: rgba(201, 162, 90, 0.38);
+  --gold-bright: var(--accent); /* alias de compatibilidad */
+
+  --surface: rgba(8, 12, 20, 0.66);
+  --surface-strong: rgba(6, 9, 16, 0.82);
+  --surface-raised: rgba(255, 255, 255, 0.035);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  --text-main: #ece8e1;
+  --text-muted: #a7adb8;
+  --text-dim: #737b88;
+
+  --sev-critical: #b5544c;
+  --sev-high: #bf7a45;
+  --sev-medium: #b89a55;
+  --sev-low: #5f86a8;
+  --sev-info: #7d8590;
+  --st-pass: #5f937a;
+  --st-fail: #b5544c;
+  --st-manual: #a88a4e;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: #04070d;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.55;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; color: var(--text-muted); }
+
+/* --------------------------------------------------------------------------
+   Fondo
+   -------------------------------------------------------------------------- */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #04070d;
+}
+
+.bg-mesh {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 55% 42% at 22% 6%,  rgba(243, 176, 38, 0.95) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 34% at 62% 4%,  rgba(226, 132, 30, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 98% 6%,  rgba(92, 38, 18, 0.85) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 26% at 40% 30%, rgba(120, 150, 150, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 38% at 62% 48%, rgba(38, 140, 212, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 4% 48%,  rgba(18, 58, 150, 0.95) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 30% at 78% 78%, rgba(18, 70, 140, 0.55) 0%, transparent 72%),
+    radial-gradient(ellipse 80% 45% at 40% 100%, rgba(2, 3, 8, 1) 0%, transparent 75%),
+    linear-gradient(180deg, #2a2a2a 0%, #0c1a33 40%, #050a16 72%, #020308 100%);
+  filter: blur(36px) saturate(0.92);
+}
+
+.bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Estructura
+   -------------------------------------------------------------------------- */
+.app-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.glass-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.glass-card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   Barra superior
+   -------------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 22px;
+  flex-wrap: wrap;
+}
+
+.brand-block { display: flex; align-items: center; gap: 16px; }
+
+.brand-logo {
+  height: 42px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  padding-right: 16px;
+  border-right: 1px solid var(--line-strong);
+}
+
+.brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  display: grid;
+  place-items: center;
+}
+
+.brand-title { font-size: 1.02rem; font-weight: 600; letter-spacing: 0.01em; color: #f4f1ec; }
+.brand-subtitle { font-size: 0.76rem; color: var(--text-dim); }
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid transparent;
+}
+
+.nav-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+.nav-tab.active { color: #ffffff; }
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -2px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev-critical);
+  display: none;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------------------
+   Botones
+   -------------------------------------------------------------------------- */
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.btn-primary, .btn-gold {
+  background: #ece8e1;
+  color: #0b0f17;
+  border-color: #ece8e1;
+}
+.btn-primary:hover, .btn-gold:hover { background: #ffffff; border-color: #ffffff; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-main);
+  border-color: var(--line-strong);
+}
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+
+.btn-danger {
+  background: transparent;
+  color: #d39a94;
+  border-color: rgba(181, 84, 76, 0.45);
+}
+.btn-danger:hover { background: rgba(181, 84, 76, 0.12); }
+
+.btn-sm { padding: 5px 11px; font-size: 0.76rem; }
+.btn-block { width: 100%; padding: 11px; }
+
+/* --------------------------------------------------------------------------
+   Vistas
+   -------------------------------------------------------------------------- */
+.studio-view { display: none; animation: fadeIn 0.25s ease; }
+.studio-view.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* --------------------------------------------------------------------------
+   Asistente de Assessment
+   -------------------------------------------------------------------------- */
+.wizard-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) { .wizard-grid { grid-template-columns: 1fr; } }
+
+.wizard-steps-col { display: flex; flex-direction: column; gap: 16px; }
+
+.step-section { padding: 24px 26px; }
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.step-title-group { display: flex; align-items: flex-start; gap: 14px; }
+
+.step-number {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  padding-top: 3px;
+  min-width: 22px;
+}
+
+.step-title { font-size: 1rem; font-weight: 600; color: #f4f1ec; }
+.step-desc { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+
+.platform-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 1020px) { .platform-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .platform-cards { grid-template-columns: 1fr; } }
+
+.platform-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.platform-card:hover { border-color: var(--line-strong); }
+.platform-card.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.platform-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.platform-card.selected .platform-tag { color: var(--accent); }
+
+.platform-card h3 { font-size: 0.94rem; font-weight: 600; margin-bottom: 4px; }
+.platform-card p { font-size: 0.77rem; color: var(--text-muted); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.input, .select {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input::placeholder { color: var(--text-dim); }
+.input:focus, .select:focus { border-color: var(--accent-line); }
+.input.input-invalid, .select.input-invalid { border-color: var(--sev-critical); }
+.select option, .select optgroup { background: #0b0f17; color: var(--text-main); }
+
+.req-mark {
+  color: var(--accent);
+  font-size: 0.7rem;
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.validation-msg {
+  font-size: 0.75rem;
+  color: #d39a94;
+  margin-top: 4px;
+  display: none;
+}
+.validation-msg.visible { display: block; }
+
+.similarity-alert {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-line);
+  background: rgba(201, 162, 90, 0.11);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.similarity-alert.visible { display: flex; }
+
+.client-group-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.client-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.btn-lang-active {
+  border-color: var(--accent-line) !important;
+  background: var(--accent-soft) !important;
+  color: #f4f1ec !important;
+}
+
+.checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-pill input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+.auth-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.auth-pill {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.auth-pill strong { display: block; color: #f4f1ec; font-size: 0.83rem; font-weight: 600; }
+.auth-pill span { font-size: 0.73rem; color: var(--text-dim); }
+.auth-pill:hover { border-color: var(--line-strong); }
+.auth-pill.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.collector-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.service-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+.service-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.service-chip:hover { border-color: var(--line-strong); color: var(--text-main); }
+.service-chip.selected { border-color: var(--accent-line); color: #efe2c6; background: var(--accent-soft); }
+
+.collectors-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.collector-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.collector-item:hover { border-color: var(--line-strong); }
+.collector-item.checked { border-color: var(--accent-line); background: rgba(201, 162, 90, 0.06); }
+.collector-item input { margin-top: 3px; accent-color: var(--accent); }
+
+.collector-meta-title { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+.collector-meta-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+
+.summary-sticky {
+  position: sticky;
+  top: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summary-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.summary-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.summary-list dt { color: var(--text-dim); }
+.summary-list dd { color: var(--text-main); text-align: right; }
+
+.code-preview {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 0.73rem;
+  color: #b9c2cf;
+  max-height: 250px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   Consola
+   -------------------------------------------------------------------------- */
+.console-box {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  height: 460px;
+  overflow-y: auto;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.log-line { color: #aab2bd; }
+.log-line.err { color: #d39a94; }
+.log-line.warn { color: #cdb27a; }
+.log-line.studio { color: #e4ddd0; }
+
+.device-code-banner {
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.device-code-value {
+  font-family: Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 4px;
+  color: #f4f1ec;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Reporte interactivo (compartido con HTML exportado)
+   -------------------------------------------------------------------------- */
+.report-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.report-name { font-size: 1.35rem; font-weight: 600; color: #f6f3ee; margin-top: 4px; }
+
+.report-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+}
+
+.pill-badge.gold { color: #dcc596; border-color: var(--accent-line); }
+
+.score-block { text-align: right; }
+.score-value { font-size: 2.6rem; font-weight: 300; line-height: 1; color: #f6f3ee; margin-top: 4px; }
+.score-value small { font-size: 1rem; color: var(--text-dim); margin-left: 2px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi-card { padding: 18px 20px; cursor: pointer; }
+.kpi-label { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+.kpi-value { font-size: 1.9rem; font-weight: 300; margin-top: 8px; line-height: 1.1; color: #f6f3ee; }
+.kpi-sub { font-size: 0.73rem; color: var(--text-dim); margin-top: 6px; }
+.kpi-card .kpi-mark { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 980px) { .charts-row { grid-template-columns: 1fr; } }
+
+.chart-box { padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.chart-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #f4f1ec;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chart-title .hint { font-size: 0.7rem; font-weight: 400; color: var(--text-dim); }
+
+.donut-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+
+.donut-legend { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.legend-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-main); }
+.legend-item strong { color: var(--text-main); font-weight: 500; }
+
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+.service-bars { display: flex; flex-direction: column; gap: 6px; }
+
+.srv-bar-row {
+  display: grid;
+  grid-template-columns: 190px 1fr 80px;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.srv-bar-row:hover { background: rgba(255, 255, 255, 0.035); }
+
+.srv-bar-name { font-size: 0.8rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.srv-bar-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+}
+
+.srv-seg-fail   { background: var(--st-fail); height: 100%; }
+.srv-seg-manual { background: var(--st-manual); height: 100%; }
+.srv-seg-pass   { background: var(--st-pass); height: 100%; }
+
+.srv-bar-counts { font-size: 0.74rem; text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.report-subtabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.workload-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.workload-pill {
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 20, 0.52);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 7px 13px;
+  font-size: 0.79rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.workload-pill:hover {
+  border-color: var(--line-strong);
+  color: var(--text-main);
+}
+
+.workload-pill.active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: #f4f1ec;
+}
+
+.workload-count {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.workload-pill.active .workload-count {
+  color: var(--accent);
+}
+
+.chart-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.chart-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chart-mode-btn.active {
+  background: var(--accent-soft);
+  color: #f4f1ec;
+}
+
+.findings-list { display: flex; flex-direction: column; gap: 8px; }
+
+.finding-card {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+}
+
+.finding-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sev-medium);
+}
+
+.finding-card[data-sev="Critical"]::before { background: var(--sev-critical); }
+.finding-card[data-sev="High"]::before     { background: var(--sev-high); }
+.finding-card[data-sev="Medium"]::before   { background: var(--sev-medium); }
+.finding-card[data-sev="Low"]::before      { background: var(--sev-low); }
+.finding-card[data-status="pass"]::before  { background: var(--st-pass); }
+.finding-card[data-status="manual"]::before{ background: var(--st-manual); }
+
+.finding-summary {
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+.finding-summary:hover { background: rgba(255, 255, 255, 0.02); }
+
+.finding-title-wrap { display: flex; flex-direction: column; gap: 6px; }
+.finding-title { font-size: 0.9rem; font-weight: 500; color: #f4f1ec; }
+
+.finding-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.73rem;
+  color: var(--text-dim);
+}
+
+.meta-sep { color: rgba(255, 255, 255, 0.18); }
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--text-muted);
+  border-bottom: 1px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.finding-card.expanded .chevron { transform: rotate(-135deg); }
+
+.sev-badge, .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.sev-badge::before, .status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sev-Critical { color: #d08b84; }
+.sev-High     { color: #d19e76; }
+.sev-Medium   { color: #cdb683; }
+.sev-Low      { color: #8eaecb; }
+.sev-Info     { color: #9aa2ad; }
+
+.st-fail   { color: #d08b84; }
+.st-pass   { color: #8fbba6; }
+.st-manual { color: #c8ad7a; }
+
+.finding-details { display: none; padding: 4px 20px 20px; border-top: 1px solid var(--line); }
+.finding-card.expanded .finding-details { display: block; }
+
+.detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+@media (max-width: 860px) { .detail-columns { grid-template-columns: 1fr; } }
+
+.detail-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.detail-block h4 {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.detail-block p, .detail-block pre {
+  font-size: 0.82rem;
+  color: #d4d0c9;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.section-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 18px 0 8px;
+}
+
+.resources-table-wrap { overflow-x: auto; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+
+.data-table th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #d4d0c9; vertical-align: top; }
+.data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+.data-table .sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; word-break: break-all; }
+
+.ref-links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; }
+.ref-links a { font-size: 0.76rem; color: #c8b994; text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+.ref-links a:hover { color: #efe2c6; }
+
+.empty-state { padding: 36px; text-align: center; color: var(--text-muted); }
+
+.framework-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.framework-score { font-size: 1.6rem; font-weight: 300; color: #f6f3ee; }
+
+.service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+.json-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 8, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.json-modal-backdrop.open { display: flex; }
+
+.json-modal { width: min(760px, 100%); max-height: 85vh; display: flex; flex-direction: column; padding: 22px; background: var(--surface-strong); }
+
+.json-modal pre {
+  margin-top: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  overflow: auto;
+  font-family: Consolas, monospace;
+  font-size: 0.76rem;
+  color: #b9c2cf;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ==========================================================================
+   INFORME DIAGNOSTICO EJECUTIVO MULTIPAGINA (PORTADA + DIAGNOSTICO)
+   ========================================================================== */
+.exec-report-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.exec-toolbar {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.exec-document-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+}
+
+.exec-page {
+  width: min(880px, 100%);
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 6px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48);
+  padding: 58px 64px;
+}
+
+@media (max-width: 720px) {
+  .exec-page { padding: 32px 22px; }
+}
+
+/* Hoja 1: Portada exclusiva */
+.exec-cover-page {
+  min-height: 1020px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  page-break-after: always;
+  break-after: page;
+}
+
+.exec-cover-top {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.exec-compucad-logo {
+  height: 78px;
+  width: auto;
+  object-fit: contain;
+}
+
+.exec-cover-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  width: 100%;
+  padding: 40px 0;
+}
+
+.exec-avant-title {
+  font-family: 'ITC Avant Garde Pro MD', 'ITC Avant Garde Gothic Pro', 'ITC Avant Garde Gothic Std', 'ITC Avant Garde Gothic', 'Avant Garde', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 26pt;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #111827;
+  text-align: center;
+  max-width: 680px;
+}
+
+.exec-client-brand-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+}
+
+.exec-client-logo {
+  max-height: 115px;
+  max-width: 320px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.exec-client-name-fallback {
+  font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 18pt;
+  font-weight: 600;
+  color: #334155;
+  padding: 14px 32px;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  letter-spacing: 0.04em;
+}
+
+.exec-cover-footer {
+  font-size: 0.82rem;
+  color: #64748b;
+  padding-bottom: 8px;
+}
+
+/* Hoja 2+: Cuerpo del Diagnostico */
+.exec-body-page {
+  font-family: 'Segoe UI', Calibri, Inter, sans-serif;
+  line-height: 1.62;
+}
+
+.exec-h2 {
+  font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: #0f172a;
+  border-bottom: 2px solid #e27812;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+.exec-h3 {
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 22px 0 10px;
+}
+
+.exec-p {
+  font-size: 0.92rem;
+  color: #334155;
+  margin-bottom: 12px;
+  text-align: justify;
+}
+
+.exec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 18px;
+  font-size: 0.83rem;
+}
+
+.exec-table th {
+  background: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.exec-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  vertical-align: top;
+}
+
+.exec-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.exec-score-pill {
+  display: inline-block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.exec-status-label {
+  font-weight: 600;
+  color: #9a5b13;
+}
+
+.exec-risk-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exec-risk-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.exec-sev-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.exec-sev-critica { background: #fee2e2; color: #991b1b; }
+.exec-sev-alta    { background: #ffedd5; color: #9a3412; }
+.exec-sev-media   { background: #fef3c7; color: #92400e; }
+.exec-sev-baja    { background: #e0f2fe; color: #075985; }
+
+.exec-sources-table a {
+  color: #c2610c;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+.exec-sources-table a:hover { text-decoration: underline; }
+
+/* Indicador visual en modo edicion manual del consultor */
+.exec-editing [data-editable="1"] {
+  outline: 1px dashed #c9a25a;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.exec-editing [data-editable="1"]:focus {
+  outline: 2px solid #e27812;
+  background: #fffbeb;
+}
+
+@media print {
+  @page { size: letter; margin: 14mm; }
+  .bg-stage, .no-print, .topbar, .topbar-actions, .filter-bar, .workload-filter-strip, .nav-tabs, .report-subtabs {
+    display: none !important;
+  }
+  body { background: #ffffff !important; color: #111827 !important; }
+  .app-shell { padding: 0 !important; max-width: 100% !important; }
+
+  /* Al imprimir el Informe Ejecutivo, ocultar las tarjetas oscuras superiores del dashboard */
+  body.printing-exec-doc #view-dashboard > .glass-panel,
+  body.printing-exec-doc .report-hero,
+  body.printing-exec-doc .kpi-grid,
+  body.printing-exec-doc .charts-row {
+    display: none !important;
+  }
+
+  .exec-document-canvas { gap: 0 !important; }
+  .exec-page {
+    width: 100% !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 8mm 6mm !important;
+  }
+  .exec-cover-page {
+    min-height: 245mm !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+  .exec-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .finding-details { display: block !important; }
+}
+</style>
+</head>
+<body class="standalone-report-body">
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-mesh"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <div class="app-shell standalone-shell">
+    <header class="topbar glass-panel no-print">
+      <div class="brand-block">
+        <img src="data:image/png;base64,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" alt="Compucad" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">Compucad Assessment 365</h1>
+          <p class="brand-subtitle">Demo: Microsoft 365 &amp; Entra ID (CIS v7.0)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </header>
+
+    <main id="standaloneReportRoot" class="main-stage"></main>
+  </div>
+
+  <script id="monkey-standalone-data" type="application/json">{"id":"demo-m365-cis7","name":"Demo: Microsoft 365 & Entra ID (CIS v7.0)","clientName":"Ejemplos / Demostración","clientId":null,"clientLogo":"","isDemo":true,"createdAt":"2026-12-02T19:30:00Z","provider":"Microsoft365","tenantName":"Contoso Corp Global","tenantId":"a4807c03-6119-4a9a-9da9-1e02458bd3ff","frameworkSummary":"CIS Microsoft 365 Foundations Benchmark v7.0.0","summary":{"totalRules":9,"fail":5,"pass":3,"manual":1,"securityScore":38,"affectedResourcesTotal":6,"rawEventsCount":10,"bySeverity":{"Critical":1,"High":2,"Medium":2,"Low":0,"Info":0}},"byWorkload":[{"workload":"Entra ID","fail":2,"pass":1,"manual":0,"total":3},{"workload":"Exchange Online","fail":1,"pass":1,"manual":0,"total":2},{"workload":"SharePoint Online","fail":1,"pass":0,"manual":0,"total":1},{"workload":"Microsoft Teams","fail":1,"pass":0,"manual":0,"total":1},{"workload":"Purview","fail":0,"pass":1,"manual":1,"total":2}],"byService":[{"service":"Microsoft Entra ID","workload":"Entra ID","fail":2,"pass":1,"manual":0,"criticalOrHigh":2,"total":3},{"service":"Exchange Online","workload":"Exchange Online","fail":1,"pass":1,"manual":0,"criticalOrHigh":1,"total":2},{"service":"SharePoint Online","workload":"SharePoint Online","fail":1,"pass":0,"manual":0,"criticalOrHigh":0,"total":1},{"service":"Microsoft Teams","workload":"Microsoft Teams","fail":1,"pass":0,"manual":0,"criticalOrHigh":0,"total":1},{"service":"Microsoft Purview","workload":"Purview","fail":0,"pass":1,"manual":1,"criticalOrHigh":0,"total":2}],"complianceFrameworks":[{"framework":"CIS Microsoft 365 Foundations v7.0.0","pass":3,"fail":5,"manual":1,"controls":[{"reference":"1.1.1","profile":"Level 1","title":"Ensure multifactor authentication is enabled for all Global Administrators","service":"Microsoft Entra ID","severity":"Critical","statusCode":"fail","findingId":"aad_mfa_global_admins_disabled::fail","affectedCount":2},{"reference":"2.1.1","profile":"Level 1","title":"Ensure mail transport rules and outbound spam policies do not allow automatic external forwarding","service":"Exchange Online","severity":"High","statusCode":"fail","findingId":"exo_mail_forwarding_external_enabled::fail","affectedCount":1},{"reference":"2.1.8","profile":"Level 1","title":"Ensure SPF, DKIM, and DMARC records are published and enabled for all custom Exchange Online domains","service":"Exchange Online","severity":"High","statusCode":"pass","findingId":"exo_dkim_spf_dmarc_enabled::pass","affectedCount":0},{"reference":"3.2.1","profile":"Level 2","title":"Ensure Microsoft Purview Data Loss Prevention (DLP) policies cover Exchange, SharePoint, OneDrive, and Teams","service":"Microsoft Purview","severity":"Low","statusCode":"manual","findingId":"purview_dlp_policies_configured::manual","affectedCount":1},{"reference":"5.1.5.2","profile":"Level 1","title":"Ensure user consent to third-party OAuth applications is restricted","service":"Microsoft Entra ID","severity":"High","statusCode":"pass","findingId":"aad_user_consent_apps_restricted::pass","affectedCount":0},{"reference":"5.2.2.3","profile":"Level 1","title":"Ensure Conditional Access policy blocks Legacy Authentication protocols","service":"Microsoft Entra ID","severity":"High","statusCode":"fail","findingId":"aad_legacy_auth_not_blocked::fail","affectedCount":1},{"reference":"6.1.1","profile":"Level 1","title":"Ensure Microsoft 365 Unified Audit Log ingestion is enabled","service":"Microsoft Purview","severity":"High","statusCode":"pass","findingId":"purview_unified_audit_log_enabled::pass","affectedCount":0},{"reference":"7.2.1","profile":"Level 1","title":"Ensure SharePoint and OneDrive external sharing is restricted from Anonymous \"Anyone\" links","service":"SharePoint Online","severity":"Medium","statusCode":"fail","findingId":"spo_external_sharing_anyone_links::fail","affectedCount":1},{"reference":"8.5.2","profile":"Level 1","title":"Ensure anonymous users cannot start or join unmanaged Microsoft Teams meetings without lobby approval","service":"Microsoft Teams","severity":"Medium","statusCode":"fail","findingId":"teams_anonymous_users_join_meeting::fail","affectedCount":1}]}],"findings":[{"id":"aad_mfa_global_admins_disabled::fail","eventCode":"aad_mfa_global_admins_disabled","pluginId":"aad0008","title":"Ensure multifactor authentication is enabled for all Global Administrators","description":"Global Administrators possess unrestricted access across Microsoft Entra ID and Microsoft 365 workloads. Accounts without strong phishing-resistant MFA expose the entire tenant to credential stuffing and token replay.","rationale":"Multi-factor authentication requires an individual to present a minimum of two separate forms of authentication before access is granted, drastically reducing account takeover risk on privileged roles.","remediation":"1. Sign in to Microsoft Entra admin center.\n2. Browse to Protection > Conditional Access > Policies.\n3. Create a policy targeting Directory Role: Global Administrator.\n4. Under Grant, select Require authentication strength (Phishing-resistant MFA).\n5. Enable policy and save.","references":["https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-admin-mfa","https://www.cisecurity.org/benchmark/microsoft_365"],"severity":"Critical","severityRank":5,"statusCode":"fail","service":"Microsoft Entra ID","workload":"Entra ID","provider":"EntraID","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"1.1.1","profile":"Level 1"}],"affectedResources":[{"name":"admin-breakglass-legacy@contoso.com","type":"User / Global Administrator","id":"/users/91b2c810-4f12-4099-9a30-ef1029384756","region":"global","metadata":{"name":"admin-breakglass-legacy@contoso.com","type":"User / Global Administrator","id":"/users/91b2c810-4f12-4099-9a30-ef1029384756","userPrincipalName":"admin-breakglass-legacy@contoso.com","mfaState":"Disabled","strongAuthMethodsCount":0,"lastSignInDateTime":"2026-11-29T08:14:22Z","assignedRole":"Global Administrator"}},{"name":"svc-sync-admin@contoso.com","type":"User / Global Administrator","id":"/users/33c9a120-2b88-4c11-b9e1-778899001122","region":"global","metadata":{"name":"svc-sync-admin@contoso.com","type":"User / Global Administrator","id":"/users/33c9a120-2b88-4c11-b9e1-778899001122","userPrincipalName":"svc-sync-admin@contoso.com","mfaState":"Disabled","strongAuthMethodsCount":0,"lastSignInDateTime":"2026-12-01T22:41:05Z","assignedRole":"Global Administrator"}}]},{"id":"aad_legacy_auth_not_blocked::fail","eventCode":"aad_legacy_auth_not_blocked","pluginId":"aad0031","title":"Ensure Conditional Access policy blocks Legacy Authentication protocols","description":"Legacy authentication protocols such as POP3, IMAP4, SMTP Auth, and older Office clients do not support modern MFA enforcement and are a primary vector for password spray attacks.","rationale":"Blocking legacy authentication forces all sign-in attempts through modern authentication flows where Conditional Access and MFA policies are evaluated.","remediation":"1. Open Microsoft Entra admin center > Conditional Access.\n2. Create a new policy targeting All Users.\n3. Under Conditions > Client apps, select Exchange ActiveSync clients and Other clients.\n4. Under Grant, select Block access.\n5. Set Enable policy to On.","references":["https://learn.microsoft.com/en-us/entra/identity/conditional-access/block-legacy-authentication"],"severity":"High","severityRank":4,"statusCode":"fail","service":"Microsoft Entra ID","workload":"Entra ID","provider":"EntraID","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"5.2.2.3","profile":"Level 1"}],"affectedResources":[{"name":"Tenant Conditional Access Baseline","type":"ConditionalAccessPolicy","id":"ca-legacy-auth-check","region":"global","metadata":{"name":"Tenant Conditional Access Baseline","type":"ConditionalAccessPolicy","id":"ca-legacy-auth-check","legacyProtocolsAllowed":["IMAP4","POP3","Authenticated SMTP"],"matchingBlockPolicies":0}}]},{"id":"exo_mail_forwarding_external_enabled::fail","eventCode":"exo_mail_forwarding_external_enabled","pluginId":"exo0019","title":"Ensure mail transport rules and outbound spam policies do not allow automatic external forwarding","description":"Attackers frequently configure inbox or transport forwarding rules after compromising a mailbox to silently exfiltrate sensitive emails outside the organization.","rationale":"Disabling automatic external mail forwarding prevents unauthorized data exfiltration from Exchange Online mailboxes.","remediation":"1. Navigate to Microsoft Defender Portal > Email & collaboration > Policies & rules > Threat policies.\n2. Open Anti-spam policies > Anti-spam outbound policy (Default).\n3. Edit Protection settings and set Automatic forwarding rules to Off - Forwarding is disabled.","references":["https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-external-email-forwarding"],"severity":"High","severityRank":4,"statusCode":"fail","service":"Exchange Online","workload":"Exchange Online","provider":"Microsoft365","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"2.1.1","profile":"Level 1"}],"affectedResources":[{"name":"HostedOutboundSpamFilterPolicy (Default)","type":"ExchangeOutboundSpamPolicy","id":"Default-Outbound-Spam-Policy","region":"global","metadata":{"name":"HostedOutboundSpamFilterPolicy (Default)","type":"ExchangeOutboundSpamPolicy","id":"Default-Outbound-Spam-Policy","autoForwardingMode":"Automatic","notifyOutboundSpam":false,"recipientLimitExternalPerHour":500}}]},{"id":"spo_external_sharing_anyone_links::fail","eventCode":"spo_external_sharing_anyone_links","pluginId":"spo0004","title":"Ensure SharePoint and OneDrive external sharing is restricted from Anonymous \"Anyone\" links","description":"Allowing \"Anyone with the link\" sharing enables users to generate unauthenticated links that can be forwarded and accessed without identity verification.","rationale":"Restricting external sharing to authenticated guests ensures auditability and prevents accidental public exposure of corporate documents.","remediation":"1. Sign in to the SharePoint admin center.\n2. Navigate to Policies > Sharing.\n3. Slide SharePoint and OneDrive external sharing to \"New and existing guests\" or \"Existing guests\".\n4. Save changes.","references":["https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off"],"severity":"Medium","severityRank":3,"statusCode":"fail","service":"SharePoint Online","workload":"SharePoint Online","provider":"Microsoft365","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"7.2.1","profile":"Level 1"}],"affectedResources":[{"name":"contoso-admin.sharepoint.com","type":"SPOTenantSettings","id":"spo-tenant-sharing-policy","region":"global","metadata":{"name":"contoso-admin.sharepoint.com","type":"SPOTenantSettings","id":"spo-tenant-sharing-policy","sharingCapability":"ExternalUserAndGuestSharing (Anyone)","defaultSharingLinkType":"AnonymousAccess","requireAnonymousLinksExpireInDays":-1}}]},{"id":"teams_anonymous_users_join_meeting::fail","eventCode":"teams_anonymous_users_join_meeting","pluginId":"teams0012","title":"Ensure anonymous users cannot start or join unmanaged Microsoft Teams meetings without lobby approval","description":"Permitting anonymous participants to bypass the meeting lobby or start meetings exposes internal discussions and screen shares to unverified external actors.","rationale":"Enforcing lobby admission for external and anonymous attendees guarantees host verification prior to joining.","remediation":"1. Go to Microsoft Teams admin center > Meetings > Meeting policies.\n2. Select the Global (Org-wide default) policy.\n3. Turn off \"Anonymous users can join a meeting\" or set \"Who can bypass the lobby\" to \"People in my org\".","references":["https://learn.microsoft.com/en-us/microsoftteams/Anonymous-users-in-meetings"],"severity":"Medium","severityRank":3,"statusCode":"fail","service":"Microsoft Teams","workload":"Microsoft Teams","provider":"Microsoft365","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"8.5.2","profile":"Level 1"}],"affectedResources":[{"name":"Global (Org-wide default)","type":"CsTeamsMeetingPolicy","id":"Tag:Global","region":"global","metadata":{"name":"Global (Org-wide default)","type":"CsTeamsMeetingPolicy","id":"Tag:Global","allowAnonymousUsersToJoinMeeting":true,"autoAdmittedUsers":"Everyone","allowPSTNUsersToBypassLobby":true}}]},{"id":"purview_dlp_policies_configured::manual","eventCode":"purview_dlp_policies_configured","pluginId":"purview0003","title":"Ensure Microsoft Purview Data Loss Prevention (DLP) policies cover Exchange, SharePoint, OneDrive, and Teams","description":"Data Loss Prevention policies detect, warn, and block unauthorized sharing of PII, financial records, and credentials across collaboration channels.","rationale":"Centralized DLP enforcement minimizes regulatory compliance violations and accidental leakage.","remediation":"1. Navigate to Microsoft Purview compliance portal > Data loss prevention > Policies.\n2. Create or edit DLP policies covering Exchange, SharePoint, OneDrive, and Teams.\n3. Enable policy enforcement mode.","references":["https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp"],"severity":"Low","severityRank":2,"statusCode":"manual","service":"Microsoft Purview","workload":"Purview","provider":"Microsoft365","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"3.2.1","profile":"Level 2"}],"affectedResources":[{"name":"DLP Financial Data Simulation Policy","type":"DlpCompliancePolicy","id":"dlp-fin-audit-01","region":"global","metadata":{"name":"DLP Financial Data Simulation Policy","type":"DlpCompliancePolicy","id":"dlp-fin-audit-01","mode":"TestWithNotifications","workloads":["Exchange","SharePoint"]}}]},{"id":"exo_dkim_spf_dmarc_enabled::pass","eventCode":"exo_dkim_spf_dmarc_enabled","pluginId":"exo0007","title":"Ensure SPF, DKIM, and DMARC records are published and enabled for all custom Exchange Online domains","description":"Email authentication standards (SPF, DKIM, DMARC) protect corporate domains against spoofing and business email compromise (BEC).","rationale":"Verified DKIM signing and strict DMARC reject/quarantine policies prevent attackers from forging emails appearing to originate from your organization.","remediation":"Publish SPF, DKIM CNAMEs, and DMARC TXT records in DNS and enable DKIM signing in Microsoft Defender Portal.","references":["https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure"],"severity":"High","severityRank":4,"statusCode":"pass","service":"Exchange Online","workload":"Exchange Online","provider":"Microsoft365","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"2.1.8","profile":"Level 1"}],"affectedResources":[]},{"id":"purview_unified_audit_log_enabled::pass","eventCode":"purview_unified_audit_log_enabled","pluginId":"purview0001","title":"Ensure Microsoft 365 Unified Audit Log ingestion is enabled","description":"Unified Audit Logging records user and administrator operations across Exchange, SharePoint, OneDrive, Entra ID, and Teams for forensic investigation.","rationale":"Without audit log collection, incident responders cannot reconstruct timelines or detect unauthorized administrative changes.","remediation":"Run Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $true in Exchange Online PowerShell.","references":["https://learn.microsoft.com/en-us/purview/audit-log-enable-disable"],"severity":"High","severityRank":4,"statusCode":"pass","service":"Microsoft Purview","workload":"Purview","provider":"Microsoft365","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"6.1.1","profile":"Level 1"}],"affectedResources":[]},{"id":"aad_user_consent_apps_restricted::pass","eventCode":"aad_user_consent_apps_restricted","pluginId":"aad0018","title":"Ensure user consent to third-party OAuth applications is restricted","description":"Unrestricted OAuth app consent allows malicious third-party apps to request persistent mail and file permissions via illicit consent grants.","rationale":"Requiring admin approval workflow for OAuth permissions eliminates illicit consent phishing attacks.","remediation":"In Microsoft Entra admin center > Enterprise applications > Consent and permissions, select \"Do not allow user consent\" or \"Allow user consent for apps from verified publishers, for selected permissions\".","references":["https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent"],"severity":"High","severityRank":4,"statusCode":"pass","service":"Microsoft Entra ID","workload":"Entra ID","provider":"EntraID","compliance":[{"name":"CIS Microsoft 365 Foundations","version":"7.0.0","reference":"5.1.5.2","profile":"Level 1"}],"affectedResources":[]}]}</script>
+  <script>/**
+ * MonkeyDiagnosticEngine — Generador de Informe Diagnóstico Ejecutivo (Portada + Diagnóstico)
+ * Sintetiza hallazgos técnicos de Monkey365 en un documento consultivo en español.
+ */
+(function (global) {
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Catalogo experto de patrones de riesgo (agrupa hallazgos tecnicos afines en brechas de negocio)
+  const RISK_CLUSTERS = [
+    {
+      id: 'mfa_coverage',
+      match: /(mfa|multifactor|multi-factor|per_user_mfa|phishing_resistant)/i,
+      riesgo: 'Cobertura inconsistente de autenticación multifactor (MFA) o ausencia de métodos resistentes a phishing.',
+      defaultSev: 'Crítica',
+      probabilidad: 'Muy alta',
+      impacto: 'Compromiso de identidades privilegiadas y de usuarios, robo de credenciales y acceso no autorizado a correo, archivos y Teams.',
+      recomendacion: 'Asegurar adopción del 100% de MFA mediante Acceso Condicional, deshabilitar MFA por usuario heredado y exigir métodos resistentes a phishing en roles administrativos.'
+    },
+    {
+      id: 'break_glass_and_admins',
+      match: /(break.?glass|emergency|excessive_global_admins|cloud_only_accounts|privileged_role)/i,
+      riesgo: 'Gobierno deficiente de cuentas privilegiadas (exceso de Global Admins o falta de cuentas de emergencia break-glass dedicadas).',
+      defaultSev: 'Crítica',
+      probabilidad: 'Media',
+      impacto: 'Superficie crítica de compromiso total del tenant o riesgo de bloqueo administrativo masivo ante incidentes o fallos de Acceso Condicional.',
+      recomendacion: 'Limitar Global Administrators a menos de 4 cuentas exclusivas en nube, implementar al menos 2 cuentas break-glass monitoreadas y aplicar privilegios mínimos.'
+    },
+    {
+      id: 'legacy_and_device_auth',
+      match: /(basic_auth|legacy_auth|smtp_auth|modern_auth|device_code)/i,
+      riesgo: 'Protocolos de autenticación heredados (Legacy Auth) o flujo Device Code no bloqueados.',
+      defaultSev: 'Crítica',
+      probabilidad: 'Alta',
+      impacto: 'Evasión directa de controles MFA mediante ataques de password spraying, fuerza bruta o phishing de código de dispositivo.',
+      recomendacion: 'Bloquear protocolos heredados y restringir el flujo de inicio de sesión Device Code mediante directivas de Acceso Condicional.'
+    },
+    {
+      id: 'spo_onedrive_external_sharing',
+      match: /(spo_external|spo_onedrive_content_sharing|spo_link_sharing|anyone|spo_guest_users_sharing|spo_guest_access_not_expiring)/i,
+      riesgo: 'Uso compartido externo permisivo en SharePoint Online y OneDrive sin expiración forzosa.',
+      defaultSev: 'Crítica',
+      probabilidad: 'Alta',
+      impacto: 'Fuga de información confidencial mediante vínculos compartidos sin verificación estricta de destinatario o accesos de invitados permanentes.',
+      recomendacion: 'Restringir el uso compartido a personas específicas o invitados autenticados, fijar expiración automática de accesos externos e impedir que invitados recompartan archivos.'
+    },
+    {
+      id: 'azure_network_exposure',
+      match: /\b(nsg|rdp|ssh|public_ip|azure_firewall|network_watcher)\b/i,
+      riesgo: 'Exposición de puertos administrativos o reglas de red permisivas hacia Internet en Azure.',
+      defaultSev: 'Crítica',
+      probabilidad: 'Muy alta',
+      impacto: 'Acceso directo de atacantes externos a máquinas virtuales y cargas críticas; vector primario de intrusión y ransomware.',
+      recomendacion: 'Cerrar puertos de gestión (RDP/SSH) expuestos a Internet en NSGs y habilitar acceso privado mediante Azure Bastion o VPN.'
+    },
+    {
+      id: 'defender_email_advanced',
+      match: /(safe_links|safe_attachment|anti_phishing|anti_malware|infected_files|attachment_filtering)/i,
+      riesgo: 'Protección avanzada contra phishing, enlaces maliciosos (Safe Links) y adjuntos (Safe Attachments) incompleta o deshabilitada.',
+      defaultSev: 'Alta',
+      probabilidad: 'Alta',
+      impacto: 'Alta exposición a campañas de phishing dirigido, malware zero-day en adjuntos y compromiso de correo empresarial (BEC).',
+      recomendacion: 'Habilitar y estandarizar políticas de Safe Links, Safe Attachments, filtrado integral de adjuntos y Anti-Phishing en Microsoft Defender.'
+    },
+    {
+      id: 'exo_forwarding_and_spam',
+      match: /(forwarding|outbound_spam|outbound_anti_spam|transport_rules|external_sender)/i,
+      riesgo: 'Controles insuficientes contra exfiltración por correo, límites de spam saliente o falta de etiquetado de remitentes externos.',
+      defaultSev: 'Alta',
+      probabilidad: 'Alta',
+      impacto: 'Exfiltración silenciosa de correos si un buzón se compromete (táctica típica de BEC) y mayor susceptibilidad a suplantación externa.',
+      recomendacion: 'Bloquear el reenvío automático externo, configurar límites y alertas de spam saliente, y activar el identificador visual de remitentes externos.'
+    },
+    {
+      id: 'dkim_spf_dmarc',
+      match: /(dkim|dmarc|spf)/i,
+      riesgo: 'Autenticación de dominio de correo (SPF, DKIM o DMARC) incompleta en dominios personalizados.',
+      defaultSev: 'Alta',
+      probabilidad: 'Media',
+      impacto: 'Suplantación (spoofing) del dominio corporativo frente a clientes, proveedores y colaboradores.',
+      recomendacion: 'Publicar y habilitar firmas DKIM para todos los dominios personalizados y reforzar registros SPF y DMARC en modo cuarentena o rechazo.'
+    },
+    {
+      id: 'teams_external_federation',
+      match: /(teams_external|unmanaged_teams|teams_anonymous|bypass_lobby|teams_meeting)/i,
+      riesgo: 'Federación externa y políticas de reuniones en Microsoft Teams abiertas a usuarios externos o anónimos.',
+      defaultSev: 'Alta',
+      probabilidad: 'Alta',
+      impacto: 'Ingeniería social, suplantación de identidad por chat externo e ingreso no autorizado de terceros a reuniones internas.',
+      recomendacion: 'Restringir la comunicación con usuarios externos no administrados a dominios permitidos (allowlist), obligar sala de espera (lobby) y desactivar chat anónimo.'
+    },
+    {
+      id: 'oauth_and_enterprise_apps',
+      match: /(user_consent|unsafe_redirect_uri|client_secret_present|password_lifetime|password_addition|test_application)/i,
+      riesgo: 'Riesgos en gobierno de aplicaciones OAuth, secretos de cliente prolongados o URIs de redirección inseguras.',
+      defaultSev: 'Alta',
+      probabilidad: 'Alta',
+      impacto: 'Aplicaciones con acceso persistente a datos sin rotación de credenciales; vector de persistencia y robo de tokens.',
+      recomendacion: 'Restringir el consentimiento de usuarios a aplicaciones de terceros, auditar secretos activos con vigencia menor a 180 días y depurar URIs o apps de prueba.'
+    },
+    {
+      id: 'conditional_access_zero_trust',
+      match: /(user_risk_policy|sign_in_risk|signin_risk|sign_in_frequency|idle_session)/i,
+      riesgo: 'Ausencia o cobertura parcial de políticas Zero Trust basadas en riesgo de usuario/inicio de sesión y caducidad de sesiones.',
+      defaultSev: 'Alta',
+      probabilidad: 'Media-Alta',
+      impacto: 'Sesiones persistentes en equipos no confiables e incapacidad de bloquear automáticamente accesos anómalos o credenciales filtradas.',
+      recomendacion: 'Implementar políticas de bloqueo ante riesgo de usuario e inicio de sesión medio/alto, frecuencia de reautenticación para administradores y cierre por inactividad.'
+    },
+    {
+      id: 'azure_storage_sql_keyvault',
+      match: /(storage_public|blob|sql_auditing|keyvault|purge_protection)/i,
+      riesgo: 'Recursos de datos o bóvedas criptográficas en Azure con acceso público habilitado, sin auditoría o sin protección contra purga.',
+      defaultSev: 'Alta',
+      probabilidad: 'Media-Alta',
+      impacto: 'Exposición pública involuntaria de archivos en Storage, falta de trazabilidad en bases de datos o destrucción irreversible de llaves en Key Vault.',
+      recomendacion: 'Deshabilitar acceso anónimo en cuentas de almacenamiento, activar auditoría en Azure SQL (>= 90 días) y habilitar Purge Protection en Key Vault.'
+    },
+    {
+      id: 'entra_guest_collaboration',
+      match: /(guest_access|guest_invite|external_collaboration)/i,
+      riesgo: 'Colaboración externa e invitación de usuarios invitados (B2B) con permisos amplios en el directorio.',
+      defaultSev: 'Alta',
+      probabilidad: 'Media-Alta',
+      impacto: 'Enumeración de objetos del directorio por cuentas externas e invitación no controlada de terceros fuera de TI.',
+      recomendacion: 'Restringir el acceso de usuarios invitados a las propiedades de sus propios objetos y limitar quién puede enviar invitaciones B2B a roles autorizados.'
+    },
+    {
+      id: 'user_app_and_group_creation',
+      match: /(users_can_register_apps|restrict_users_ad_portal|security_group_creation|tenant_creation|public_group)/i,
+      riesgo: 'Permisos predeterminados que permiten a usuarios estándar registrar aplicaciones, crear grupos/tenants o acceder al portal de Entra.',
+      defaultSev: 'Media',
+      probabilidad: 'Media',
+      impacto: 'Crecimiento descontrolado de objetos en el directorio, reducción de visibilidad administrativa y ampliación de superficie de ataque.',
+      recomendacion: 'Restringir el registro de aplicaciones, la creación de grupos/tenants y el acceso al centro de administración de Entra exclusivamente a roles delegados.'
+    },
+    {
+      id: 'purview_dlp_governance',
+      match: /(dlp|sensitivity|information_protection|thirdparty_storage|additional_storage|personal_email)/i,
+      riesgo: 'Gobierno de información limitado (ausencia de políticas DLP en Teams/Copilot o almacenamiento externo permitido).',
+      defaultSev: 'Media',
+      probabilidad: 'Media-Alta',
+      impacto: 'Información sensible compartida sin clasificación ni prevención automática de fuga de datos en canales colaborativos e IA.',
+      recomendacion: 'Habilitar políticas de Prevención de Pérdida de Datos (DLP) en Purview para Exchange, SharePoint, Teams y Copilot, y bloquear proveedores de almacenamiento de terceros.'
+    },
+    {
+      id: 'devices_and_compliance',
+      match: /(device_compliance|managed_device|intune|bitlocker|onedrive_sync_restricted)/i,
+      riesgo: 'Acceso permitido desde dispositivos no administrados y sin validación de cumplimiento de endpoint.',
+      defaultSev: 'Media',
+      probabilidad: 'Alta',
+      impacto: 'Descarga y sincronización de datos corporativos en equipos personales o sin protección estandarizada.',
+      recomendacion: 'Exigir dispositivos administrados y conformes (Intune / Acceso Condicional) para acceder a recursos críticos y restringir sincronización de OneDrive en equipos no gestionados.'
+    },
+    {
+      id: 'visibility_and_audit',
+      match: /(auditing_disabled|audit_log|priority_account|admin_notification|customer_lockout|sspr)/i,
+      riesgo: 'Visibilidad operativa y monitoreo de seguridad limitados (búsqueda de auditoría, alertas administrativas o protección de cuentas prioritarias).',
+      defaultSev: 'Media',
+      probabilidad: 'Media',
+      impacto: 'Mayor tiempo de detección y respuesta ante incidentes (MTTD/MTTR) por falta de telemetría unificada y alertas tempranas.',
+      recomendacion: 'Asegurar la ingesta del registro de auditoría unificado en Purview, configurar notificaciones de incidentes/malware para administradores y proteger cuentas ejecutivas prioritarias.'
+    }
+  ];
+
+  const SEV_WEIGHT = { Crítica: 4, Alta: 3, Media: 2, Baja: 1 };
+
+  function mapRawSevToEs(sev) {
+    const s = String(sev || '').toLowerCase();
+    if (s === 'critical') return 'Crítica';
+    if (s === 'high') return 'Alta';
+    if (s === 'low' || s === 'info') return 'Baja';
+    return 'Media';
+  }
+
+  function classifyDomain(finding) {
+    const code = `${finding.eventCode} ${finding.service} ${finding.workload}`.toLowerCase();
+    if (/(app_registration|enterprise_app|oauth|consent|redirect_uri|client_secret)/.test(code)) return 'Aplicaciones';
+    if (/(dlp|purview|information_protection|sensitivity|audit)/.test(code)) return 'Datos';
+    if (/(device|bitlocker|intune|endpoint|vm|virtual machine|nsg|defender)/.test(code)) return 'Dispositivos';
+    if (/(entraid|entra|mfa|conditional access|role|user|group|identity|sspr)/.test(code)) return 'Identidad';
+    return 'Colaboración';
+  }
+
+  function computeDomainScores(findings) {
+    const domains = {
+      Identidad: { pass: 0, total: 0 },
+      Aplicaciones: { pass: 0, total: 0 },
+      Dispositivos: { pass: 0, total: 0 },
+      Datos: { pass: 0, total: 0 },
+      Colaboración: { pass: 0, total: 0 }
+    };
+
+    for (const f of findings) {
+      if (f.statusCode === 'manual') continue;
+      const d = classifyDomain(f);
+      domains[d].total++;
+      if (f.statusCode === 'pass') domains[d].pass++;
+    }
+
+    const pct = (obj) => (obj.total > 0 ? ((obj.pass / obj.total) * 100).toFixed(2) : null);
+    return {
+      identidad: pct(domains.Identidad),
+      aplicaciones: pct(domains.Aplicaciones),
+      dispositivos: pct(domains.Dispositivos),
+      datos: pct(domains.Datos),
+      colaboracion: pct(domains.Colaboración)
+    };
+  }
+
+  function synthesizePrioritizedRisks(failedFindings) {
+    const bucketed = new Map();
+    const unmatched = [];
+
+    for (const f of failedFindings) {
+      const targetStr = `${f.eventCode} ${f.title} ${f.service}`;
+      const cluster = RISK_CLUSTERS.find((c) => c.match.test(targetStr));
+      if (cluster) {
+        if (!bucketed.has(cluster.id)) {
+          bucketed.set(cluster.id, {
+            ...cluster,
+            matchedFindings: [],
+            escalatedSev: cluster.defaultSev
+          });
+        }
+        const entry = bucketed.get(cluster.id);
+        entry.matchedFindings.push(f);
+        const fSevEs = mapRawSevToEs(f.severity);
+        if ((SEV_WEIGHT[fSevEs] || 2) > (SEV_WEIGHT[entry.escalatedSev] || 2)) {
+          entry.escalatedSev = fSevEs;
+        }
+      } else {
+        unmatched.push(f);
+      }
+    }
+
+    const rows = [...bucketed.values()].map((b) => ({
+      riesgo: b.riesgo,
+      severidad: b.escalatedSev,
+      probabilidad: b.probabilidad,
+      impacto: b.impacto,
+      recomendacion: b.recomendacion,
+      ruleCount: b.matchedFindings.length
+    }));
+
+    // Si quedan hallazgos importantes fuera de los clusters conocidos, agregar los mas relevantes
+    for (const u of unmatched.slice(0, Math.max(0, 14 - rows.length))) {
+      const sevEs = mapRawSevToEs(u.severity);
+      rows.push({
+        riesgo: u.es?.title || u.title,
+        severidad: sevEs,
+        probabilidad: sevEs === 'Crítica' || sevEs === 'Alta' ? 'Alta' : 'Media',
+        impacto: u.es?.description || u.description || 'Incremento de la superficie de exposición en el servicio evaluado.',
+        recomendacion: u.es?.remediation || u.remediation || 'Aplicar la configuración recomendada en el portal administrativo.',
+        ruleCount: 1
+      });
+    }
+
+    rows.sort((a, b) => (SEV_WEIGHT[b.severidad] || 1) - (SEV_WEIGHT[a.severidad] || 1) || b.ruleCount - a.ruleCount);
+    return rows.slice(0, 15);
+  }
+
+  function buildExecutiveSynthesis(report) {
+    const findings = report.findings || [];
+    const failed = findings.filter((f) => f.statusCode === 'fail');
+    const passed = findings.filter((f) => f.statusCode === 'pass');
+    const totalEval = Math.max(1, failed.length + passed.length);
+    const exactScore = ((passed.length / totalEval) * 100).toFixed(2);
+    const scoreNum = Number(exactScore);
+
+    const critOrHighFails = failed.filter((f) => f.severity === 'Critical' || f.severity === 'High').length;
+
+    let globalRisk = 'Medio';
+    let globalRiskColor = '#b89a55';
+    let globalStatus = 'Con observaciones moderadas';
+
+    if (scoreNum < 45 || critOrHighFails >= 8) {
+      globalRisk = 'Alto';
+      globalRiskColor = '#b5544c';
+      globalStatus = 'Con observaciones relevantes';
+    }
+    if (scoreNum < 25 || failed.filter((f) => f.severity === 'Critical').length >= 3) {
+      globalRisk = 'Crítico';
+      globalRiskColor = '#9e2a2b';
+      globalStatus = 'Atención prioritaria inmediata';
+    }
+    if (scoreNum >= 78 && critOrHighFails <= 2) {
+      globalRisk = 'Bajo';
+      globalRiskColor = '#5f937a';
+      globalStatus = 'Postura controlada';
+    }
+
+    const domScores = computeDomainScores(findings);
+    const domainParts = [];
+    if (domScores.identidad !== null) domainParts.push(`Identidad ${domScores.identidad}%`);
+    if (domScores.aplicaciones !== null) domainParts.push(`Aplicaciones ${domScores.aplicaciones}%`);
+    if (domScores.colaboracion !== null) domainParts.push(`Colaboración y Correo ${domScores.colaboracion}%`);
+    if (domScores.dispositivos !== null) domainParts.push(`Dispositivos y Defensa ${domScores.dispositivos}%`);
+    if (domScores.datos !== null) domainParts.push(`Datos ${domScores.datos}%`);
+
+    const hasHybridSync = findings.some((f) => /entra connect|hash_sync|hybrid/i.test(`${f.service} ${f.eventCode}`));
+    const workloadsAffected = [...new Set(failed.map((f) => f.workload || f.service))].slice(0, 5);
+    const passedHighlights = [...new Set(passed.map((f) => f.workload || f.service))].slice(0, 4);
+
+    const isAzureOnly = String(report.provider || '').toLowerCase() === 'azure';
+    const coverTitle = isAzureOnly
+      ? 'Assessment de Seguridad Microsoft Azure'
+      : String(report.provider || '').toLowerCase() === 'entraid'
+        ? 'Assessment de Seguridad Microsoft Entra ID'
+        : 'Assessment de Seguridad Microsoft 365';
+
+    const prioritizedRisks = synthesizePrioritizedRisks(failed);
+    const topGapNames = prioritizedRisks
+      .slice(0, 5)
+      .map((r) => r.riesgo.replace(/\.$/, '').toLowerCase());
+
+    const clientDisplay = report.clientName && report.clientName !== 'Ejemplos / Demostración'
+      ? report.clientName
+      : report.tenantName || 'la organización';
+
+    const panoramaP1 =
+      `La postura actual de seguridad coloca a ${clientDisplay} en un nivel de riesgo ${globalRisk}. ` +
+      `Durante la evaluación técnica (${findings.length} controles analizados sobre el tenant ${report.tenantName || ''}) se identificó que el entorno opera con múltiples configuraciones predeterminadas y brechas de endurecimiento que limitan la capacidad preventiva frente a amenazas actuales` +
+      (workloadsAffected.length ? `, concentradas principalmente en ${workloadsAffected.join(', ')}. ` : '. ') +
+      (hasHybridSync
+        ? 'Adicionalmente, se detectó operación bajo un esquema de sincronización de identidad híbrida (Entra Connect), lo que exige resguardar tanto los privilegios en la nube como la superficie de identidad local.'
+        : 'Se recomienda alinear las políticas de identidad, acceso a datos y protección contra amenazas al alcance máximo del licenciamiento contratado.');
+
+    const panoramaP2 =
+      `La evaluación toma como referencia los controles de seguridad de ${report.frameworkSummary || 'CIS Benchmark'} en alineación con Microsoft Secure Score, la métrica de referencia que mide la postura de seguridad en la nube, permite compararse frente a organizaciones similares e identifica brechas prioritarias de mitigación.`;
+
+    const scoreInterpretation =
+      `Índice de controles preventivos y de detección cumplidos durante la auditoría (${passed.length} controles aprobados de ${totalEval} evaluados), alineado a la metodología de Microsoft Secure Score y ${report.frameworkSummary || 'CIS'}. Un mayor porcentaje refleja menor superficie de exposición. ` +
+      (domainParts.length ? `El desglose actual por dominio muestra: ${domainParts.join(', ')}.` : '');
+
+    const statusInterpretation =
+      failed.length > 0
+        ? `Se identificaron ${failed.length} controles con desviación (${critOrHighFails} de severidad crítica o alta) distribuidos en ${workloadsAffected.join(', ')}, afectando ${report.summary?.affectedResourcesTotal || failed.length} objetos o configuraciones que requieren atención estructurada.`
+        : 'Los controles evaluados cumplen satisfactoriamente con la línea base establecida.';
+
+    const riskInterpretation =
+      prioritizedRisks.length > 0
+        ? `La exposición actual deriva principalmente de: ${topGapNames.slice(0, 4).join('; ')}. Estas condiciones incrementan la probabilidad de incidentes de compromiso de cuentas, suplantación o fuga de información si no se corrigen.`
+        : 'No se detectaron brechas críticas de explotación inmediata durante la ventana de evaluación.';
+
+    const conclusionP1 =
+      `${clientDisplay} mantiene una operación activa sobre su ecosistema cloud` +
+      (passedHighlights.length ? ` y cuenta ya con controles favorables validados en ${passedHighlights.join(', ')} (${passed.length} reglas cumplidas)` : '') +
+      `. Sin embargo, el diagnóstico demuestra que una parte importante de la seguridad depende todavía de parámetros predeterminados, dejando exposición frente a las amenazas más frecuentes del sector: phishing dirigido, compromiso de correo e identidades empresariales (BEC), ransomware y exfiltración de documentos.`;
+
+    const conclusionP2 =
+      `El índice de postura obtenido de ${exactScore}% y los ${failed.length} hallazgos documentados confirman oportunidades claras de endurecimiento, especialmente en los dominios de ${domainParts.slice(0, 4).map((d) => d.split(' ')[0].toLowerCase()).join(', ')}.`;
+
+    const quickWinsText = prioritizedRisks
+      .slice(0, 4)
+      .map((r) => r.riesgo.split('(')[0].replace(/\.$/, '').trim().toLowerCase())
+      .join(', ');
+
+    const conclusionP3 =
+      `La evolución hacia una arquitectura Zero Trust no requiere una transformación abrupta: puede ejecutarse de manera gradual y priorizada, comenzando de inmediato por los quick wins de alto impacto identificados en este informe (${quickWinsText || 'endurecimiento de MFA, cuentas de emergencia y control de compartición externa'}) y consolidando posteriormente el gobierno continuo de datos, endpoints y monitoreo.`;
+
+    return {
+      coverTitle,
+      clientDisplay,
+      exactScore,
+      globalRisk,
+      globalRiskColor,
+      globalStatus,
+      panoramaP1,
+      panoramaP2,
+      scoreInterpretation,
+      statusInterpretation,
+      riskInterpretation,
+      prioritizedRisks,
+      conclusionP1,
+      conclusionP2,
+      conclusionP3
+    };
+  }
+
+  function renderExecutiveDocument(container, report, options = {}) {
+    const syn = buildExecutiveSynthesis(report);
+    const compucadLogoSrc = options.compucadLogoLightSrc || '/compucad-logo-light.png';
+    const clientLogoSrc = report.clientLogo || '';
+    const canUploadClientLogo = typeof options.onUploadClientLogo === 'function' && !options.standalone;
+    const formattedDate = report.createdAt
+      ? new Date(report.createdAt).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
+      : '';
+
+    container.innerHTML = `
+      <div class="exec-report-wrapper">
+        ${!options.standaloneDocOnly ? `
+        <div class="glass-panel exec-toolbar no-print">
+          <div>
+            <div class="eyebrow">Formato entregable</div>
+            <span style="font-size:0.84rem;color:var(--text-muted);">Documento ejecutivo generado automáticamente desde los resultados del assessment.</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${canUploadClientLogo ? `
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                <span>${clientLogoSrc ? 'Cambiar logo del cliente' : 'Subir logo del cliente'}</span>
+                <input type="file" accept="image/*" style="display:none;" data-role="exec-client-logo-input" />
+              </label>
+            ` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-role="toggle-edit-doc">Editar textos</button>
+            ${typeof options.onExportExecutiveHtml === 'function' ? `
+              <button type="button" class="btn btn-ghost btn-sm" data-role="export-exec-html">Descargar Informe HTML</button>
+            ` : ''}
+            <button type="button" class="btn btn-primary btn-sm" data-role="print-exec-pdf">Imprimir / Guardar PDF</button>
+          </div>
+        </div>
+        ` : ''}
+
+        <div class="exec-document-canvas" data-role="editable-doc-root">
+          <!-- ================================================================
+               HOJA 1: PORTADA EXCLUSIVA
+               ================================================================ -->
+          <section class="exec-page exec-cover-page">
+            <div class="exec-cover-top">
+              <img src="${esc(compucadLogoSrc)}" alt="Compucad" class="exec-compucad-logo" />
+            </div>
+
+            <div class="exec-cover-center">
+              <h1 class="exec-avant-title" data-editable="1">${esc(syn.coverTitle)}</h1>
+
+              <div class="exec-client-brand-box">
+                ${clientLogoSrc
+                  ? `<img src="${esc(clientLogoSrc)}" alt="${esc(syn.clientDisplay)}" class="exec-client-logo" />`
+                  : `<div class="exec-client-name-fallback" data-editable="1">${esc(syn.clientDisplay)}</div>`
+                }
+              </div>
+            </div>
+
+            <div class="exec-cover-footer">
+              <span data-editable="1">${esc(report.name)} · ${esc(formattedDate)}</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               HOJA 2+: DIAGNOSTICO EJECUTIVO
+               ================================================================ -->
+          <section class="exec-page exec-body-page">
+            <h2 class="exec-h2" data-editable="1">Panorama Actual</h2>
+            <p class="exec-p" data-editable="1">${esc(syn.panoramaP1)}</p>
+            <p class="exec-p" data-editable="1">${esc(syn.panoramaP2)}</p>
+
+            <h3 class="exec-h3" data-editable="1">Estado general</h3>
+            <table class="exec-table exec-status-table">
+              <thead>
+                <tr>
+                  <th style="width:22%;">Indicador</th>
+                  <th style="width:23%;">Valor</th>
+                  <th style="width:55%;">Interpretación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong data-editable="1">Postura de Seguridad (Índice de Cumplimiento)</strong></td>
+                  <td><span class="exec-score-pill" data-editable="1">${esc(syn.exactScore)}%</span></td>
+                  <td data-editable="1">${esc(syn.scoreInterpretation)}</td>
+                </tr>
+                <tr>
+                  <td><strong data-editable="1">Estado global</strong></td>
+                  <td><span class="exec-status-label" data-editable="1">${esc(syn.globalStatus)}</span></td>
+                  <td data-editable="1">${esc(syn.statusInterpretation)}</td>
+                </tr>
+                <tr>
+                  <td><strong data-editable="1">Riesgo global</strong></td>
+                  <td>
+                    <span class="exec-risk-indicator">
+                      <i class="exec-risk-dot" style="background:${syn.globalRiskColor};"></i>
+                      <strong data-editable="1">${esc(syn.globalRisk)}</strong>
+                    </span>
+                  </td>
+                  <td data-editable="1">${esc(syn.riskInterpretation)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2 class="exec-h2" style="margin-top:28px;" data-editable="1">Qué falta y por qué es prioritario</h2>
+            <p class="exec-p" data-editable="1">
+              Los siguientes riesgos representan las brechas con mayor probabilidad de generar un incidente de seguridad significativo. Están organizados por severidad considerando impacto al negocio y facilidad de explotación.
+            </p>
+
+            <table class="exec-table exec-Action-table">
+              <thead>
+                <tr>
+                  <th style="width:4%;">#</th>
+                  <th style="width:22%;">Riesgo</th>
+                  <th style="width:10%;">Severidad</th>
+                  <th style="width:11%;">Probabilidad</th>
+                  <th style="width:25%;">Impacto al negocio</th>
+                  <th style="width:28%;">Recomendación</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${syn.prioritizedRisks.length > 0 ? syn.prioritizedRisks.map((r, idx) => `
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">${idx + 1}</td>
+                    <td><strong data-editable="1">${esc(r.riesgo)}</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-${esc(r.severidad.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}" data-editable="1">${esc(r.severidad)}</span></td>
+                    <td data-editable="1">${esc(r.probabilidad)}</td>
+                    <td data-editable="1">${esc(r.impacto)}</td>
+                    <td data-editable="1">${esc(r.recomendacion)}</td>
+                  </tr>
+                `).join('') : `
+                  <tr>
+                    <td colspan="6" style="text-align:center;">No se registraron incumplimientos críticos o altos en los controles evaluados.</td>
+                  </tr>
+                `}
+              </tbody>
+            </table>
+
+            <h2 class="exec-h2" style="margin-top:28px;" data-editable="1">Conclusión</h2>
+            <p class="exec-p" data-editable="1">${esc(syn.conclusionP1)}</p>
+            <p class="exec-p" data-editable="1">${esc(syn.conclusionP2)}</p>
+            <p class="exec-p" data-editable="1">${esc(syn.conclusionP3)}</p>
+
+            <h2 class="exec-h2" style="margin-top:28px;" data-editable="1">Fuentes consultadas</h2>
+            <table class="exec-table exec-sources-table">
+              <tbody>
+                <tr>
+                  <td style="width:32%;"><strong>Microsoft Secure Score</strong></td>
+                  <td>
+                    Información oficial sobre medición de postura y benchmarking con organizaciones similares.<br />
+                    <a href="https://learn.microsoft.com/es-es/defender-xdr/microsoft-secure-score" target="_blank" rel="noopener noreferrer">Microsoft Secure Score - Microsoft Defender XDR | Microsoft Learn</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Microsoft Digital Defense Report 2025</strong></td>
+                  <td>
+                    Tendencias globales: ransomware, extorsión, robo de datos y tácticas de ataque.<br />
+                    <a href="https://www.microsoft.com/en-us/security/security-insider/microsoft-digital-defense-report" target="_blank" rel="noopener noreferrer">Microsoft Digital Defense Report - Microsoft Security Insider</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Vectores de ataque: identidad, endpoint, correo</strong></td>
+                  <td>
+                    Documentación oficial de Microsoft sobre tácticas de ransomware operado por humanos y acceso inicial.<br />
+                    <a href="https://learn.microsoft.com/es-es/defender-xdr/human-operated-ransomware" target="_blank" rel="noopener noreferrer">Detecting human-operated ransomware attacks with Microsoft Defender XDR | Microsoft Learn</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>${esc(report.frameworkSummary || 'CIS Benchmarks')}</strong></td>
+                  <td>
+                    Estándar internacional de configuración segura evaluado sobre el tenant.<br />
+                    <a href="https://www.cisecurity.org/benchmarks" target="_blank" rel="noopener noreferrer">Center for Internet Security (CIS) Benchmarks</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    `;
+
+    // Controles interactivos de barra superior
+    const editBtn = container.querySelector('[data-role="toggle-edit-doc"]');
+    const docRoot = container.querySelector('[data-role="editable-doc-root"]');
+    let editing = false;
+
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        editing = !editing;
+        docRoot.classList.toggle('exec-editing', editing);
+        docRoot.querySelectorAll('[data-editable="1"]').forEach((el) => {
+          el.contentEditable = editing ? 'true' : 'false';
+        });
+        editBtn.textContent = editing ? 'Finalizar edición' : 'Editar textos';
+        editBtn.classList.toggle('btn-lang-active', editing);
+      });
+    }
+
+    const printBtn = container.querySelector('[data-role="print-exec-pdf"]');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => {
+        document.body.classList.add('printing-exec-doc');
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-exec-doc'), 600);
+      });
+    }
+
+    const logoInput = container.querySelector('[data-role="exec-client-logo-input"]');
+    if (logoInput && canUploadClientLogo) {
+      logoInput.addEventListener('change', () => {
+        const file = logoInput.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          options.onUploadClientLogo(String(reader.result));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const exportHtmlBtn = container.querySelector('[data-role="export-exec-html"]');
+    if (exportHtmlBtn && typeof options.onExportExecutiveHtml === 'function') {
+      exportHtmlBtn.addEventListener('click', () => {
+        // Capturar el HTML actual (incluyendo cualquier edicion manual hecha por el consultor)
+        options.onExportExecutiveHtml(docRoot.innerHTML);
+      });
+    }
+  }
+
+  global.MonkeyDiagnosticEngine = {
+    buildExecutiveSynthesis,
+    renderExecutiveDocument
+  };
+})(window);
+</script>
+  <script>/**
+ * MonkeyReportEngine — motor de visualizacion de resultados.
+ * Se usa dentro de Compucad Assessment 365 y embebido en los archivos HTML exportados.
+ */
+(function (global) {
+  const SEV_COLORS = {
+    Critical: '#b5544c',
+    High: '#bf7a45',
+    Medium: '#b89a55',
+    Low: '#5f86a8',
+    Info: '#7d8590'
+  };
+
+  const SEV_LABELS = { Critical: 'Crítica', High: 'Alta', Medium: 'Media', Low: 'Baja', Info: 'Informativa' };
+  const STATUS_LABELS = { fail: 'No cumple', pass: 'Cumple', manual: 'Revisión manual' };
+
+  const CLIENT_FALLBACK_DICT = [
+    [/\bEnsure that\b/gi, 'Asegurar que'],
+    [/\bEnsure\b/gi, 'Asegurar que'],
+    [/\bis enabled for all\b/gi, 'esté habilitado para todos los'],
+    [/\bis enabled\b/gi, 'esté habilitado'],
+    [/\bare enabled\b/gi, 'estén habilitados'],
+    [/\bis disabled\b/gi, 'esté deshabilitado'],
+    [/\bare disabled\b/gi, 'estén deshabilitados'],
+    [/\bis set to\b/gi, 'esté configurado en'],
+    [/\bare set to\b/gi, 'estén configurados en'],
+    [/\bis configured\b/gi, 'esté configurado'],
+    [/\bis restricted\b/gi, 'esté restringido'],
+    [/\bare restricted\b/gi, 'estén restringidos'],
+    [/\bdo not allow\b/gi, 'no permitan'],
+    [/\bcannot\b/gi, 'no puedan'],
+    [/\bmultifactor authentication\b/gi, 'la autenticación multifactor (MFA)'],
+    [/\bmulti-factor authentication\b/gi, 'la autenticación multifactor (MFA)'],
+    [/\bGlobal Administrators\b/gi, 'Administradores Globales'],
+    [/\bConditional Access policy\b/gi, 'la directiva de Acceso Condicional'],
+    [/\bLegacy Authentication\b/gi, 'autenticación heredada (Legacy)'],
+    [/\bSign in to\b/gi, 'Inicie sesión en'],
+    [/\bNavigate to\b/gi, 'Navegue a'],
+    [/\bBrowse to\b/gi, 'Diríjase a'],
+    [/\bSelect\b/gi, 'Seleccione'],
+    [/\bClick\b/gi, 'Haga clic en'],
+    [/\bSave\b/gi, 'Guardar']
+  ];
+
+  function localFallbackTranslate(txt) {
+    if (!txt) return '';
+    let out = String(txt);
+    for (const [re, rep] of CLIENT_FALLBACK_DICT) out = out.replace(re, rep);
+    return out;
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function sevLabel(s) { return SEV_LABELS[s] || s; }
+
+  function inferWorkload(provider, service) {
+    const s = String(service || '').toLowerCase();
+    const p = String(provider || '').toLowerCase();
+    if (s.includes('exchange')) return 'Exchange Online';
+    if (s.includes('teams')) return 'Microsoft Teams';
+    if (s.includes('defender')) return 'Defender';
+    if (s.includes('purview')) return 'Purview';
+    if (s.includes('sharepoint') || s.includes('onedrive')) return 'SharePoint Online';
+    if (s.includes('fabric') || s.includes('powerbi')) return 'Microsoft Fabric';
+    if (s.includes('sway')) return 'Microsoft Sway';
+    if (p === 'entraid' || s.includes('entra') || s.includes('conditional access')) return 'Entra ID';
+    if (p === 'azure') return 'Azure';
+    return service || provider || 'General';
+  }
+
+  function buildDonutSvg(bySeverity, totalFails) {
+    const order = ['Critical', 'High', 'Medium', 'Low', 'Info'];
+    const r = 66;
+    const stroke = 10;
+    const circ = 2 * Math.PI * r;
+    const gap = totalFails > 1 ? 3 : 0;
+    let offset = 0;
+
+    const center = `
+      <text x="90" y="88" text-anchor="middle" fill="#f6f3ee" font-size="30" font-weight="300" font-family="Segoe UI, sans-serif">${totalFails}</text>
+      <text x="90" y="108" text-anchor="middle" fill="#737b88" font-size="9" letter-spacing="2" font-family="Segoe UI, sans-serif">HALLAZGOS</text>`;
+
+    if (!totalFails) {
+      return `<svg width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="${stroke}" />
+        ${center}</svg>`;
+    }
+
+    const slices = order.map((sev) => {
+      const count = bySeverity[sev] || 0;
+      if (!count) return '';
+      const len = Math.max(0, (count / totalFails) * circ - gap);
+      const s = `<circle data-filter-sev="${sev}" cx="90" cy="90" r="${r}" fill="none"
+        stroke="${SEV_COLORS[sev]}" stroke-width="${stroke}"
+        stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}"
+        transform="rotate(-90 90 90)" style="cursor:pointer;" />`;
+      offset += len + gap;
+      return s;
+    }).join('');
+
+    return `<svg width="180" height="180" viewBox="0 0 180 180">
+      <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="${stroke}" />
+      ${slices}${center}</svg>`;
+  }
+
+  function renderReport(container, report, options = {}) {
+    if (!container || !report) return;
+
+    const findingsAll = (report.findings || []).map((f) => ({
+      ...f,
+      workload: f.workload || inferWorkload(f.provider, f.service)
+    }));
+    const findingById = new Map(findingsAll.map((f) => [f.id, f]));
+
+    const workloadMap = new Map();
+    for (const f of findingsAll) {
+      if (!workloadMap.has(f.workload)) {
+        workloadMap.set(f.workload, { workload: f.workload, fail: 0, pass: 0, manual: 0, total: 0 });
+      }
+      const w = workloadMap.get(f.workload);
+      w[f.statusCode] = (w[f.statusCode] || 0) + 1;
+      w.total++;
+    }
+    const workloadsList = [...workloadMap.values()].sort((a, b) => b.fail - a.fail || b.total - a.total);
+
+    const state = {
+      activeSubTab: 'findings',
+      chartGrouping: workloadsList.length > 1 ? 'workloads' : 'subservices',
+      lang: 'en', // 'en' (original) | 'es' (traduccion opcional bajo demanda)
+      translating: false,
+      search: '',
+      status: 'all',
+      severity: 'all',
+      workload: 'all',
+      service: 'all',
+      expandedIds: new Set()
+    };
+
+    function getFieldText(f, field) {
+      if (state.lang === 'es') {
+        if (f.es && f.es[field]) return f.es[field];
+        return localFallbackTranslate(f[field] || '');
+      }
+      return f[field] || '';
+    }
+
+    const sum = report.summary || {};
+    const dateFormatted = report.createdAt ? new Date(report.createdAt).toLocaleString('es-MX') : '';
+    const totalControls = (report.complianceFrameworks || []).reduce((acc, f) => acc + f.controls.length, 0);
+    const clientBadgeLabel = report.clientName ? `Cliente: ${report.clientName}` : report.tenantName;
+
+    container.innerHTML = `
+      <div class="glass-panel report-hero">
+        <div>
+          <div class="eyebrow">Reporte de seguridad${report.isDemo ? ' · Demostración' : ''}</div>
+          <h2 class="report-name">${esc(report.name)}</h2>
+          <div class="report-badges">
+            <span class="pill-badge gold">${esc(clientBadgeLabel)}</span>
+            <span class="pill-badge">Tenant: ${esc(report.tenantName)}</span>
+            <span class="pill-badge">${esc(report.tenantId)}</span>
+            <span class="pill-badge">${esc(report.provider)}</span>
+            <span class="pill-badge">${esc(report.frameworkSummary)}</span>
+            <span class="pill-badge">Fecha: ${esc(dateFormatted)}</span>
+          </div>
+        </div>
+        <div class="score-block">
+          <div class="eyebrow">Índice de cumplimiento</div>
+          <div class="score-value">${sum.securityScore ?? 0}<small>%</small></div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="glass-card kpi-card" data-quick-status="all">
+          <div class="kpi-label">Reglas evaluadas</div>
+          <div class="kpi-value">${sum.totalRules || 0}</div>
+          <div class="kpi-sub">${sum.rawEventsCount || 0} registros analizados</div>
+        </div>
+        <div class="glass-card kpi-card" data-quick-status="fail">
+          <div class="kpi-label"><span class="kpi-mark" style="background:var(--st-fail)"></span>No cumple</div>
+          <div class="kpi-value">${sum.fail || 0}</div>
+          <div class="kpi-sub">${sum.bySeverity?.Critical || 0} críticas, ${sum.bySeverity?.High || 0} altas</div>
+        </div>
+        <div class="glass-card kpi-card" data-quick-status="pass">
+          <div class="kpi-label"><span class="kpi-mark" style="background:var(--st-pass)"></span>Cumple</div>
+          <div class="kpi-value">${sum.pass || 0}</div>
+          <div class="kpi-sub">Configuración validada</div>
+        </div>
+        <div class="glass-card kpi-card" data-quick-status="manual">
+          <div class="kpi-label"><span class="kpi-mark" style="background:var(--st-manual)"></span>Revisión manual</div>
+          <div class="kpi-value">${sum.manual || 0}</div>
+          <div class="kpi-sub">Requiere verificación</div>
+        </div>
+        <div class="glass-card kpi-card" data-quick-status="fail">
+          <div class="kpi-label">Recursos afectados</div>
+          <div class="kpi-value">${sum.affectedResourcesTotal || 0}</div>
+          <div class="kpi-sub">Objetos en hallazgos</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="glass-panel chart-box">
+          <div class="chart-title"><span>Hallazgos por severidad</span><span class="hint">Selecciona para filtrar</span></div>
+          <div class="donut-wrap">
+            ${buildDonutSvg(sum.bySeverity || {}, sum.fail || 0)}
+            <div class="donut-legend">
+              ${['Critical', 'High', 'Medium', 'Low'].map((sev) => `
+                <div class="legend-item" data-filter-sev="${sev}">
+                  <span><i class="legend-dot" style="background:${SEV_COLORS[sev]}"></i>${sevLabel(sev)}</span>
+                  <strong>${sum.bySeverity?.[sev] || 0}</strong>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel chart-box">
+          <div class="chart-title">
+            <span>Estado por servicio</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${workloadsList.length > 1 ? `
+                <div class="chart-mode-switch">
+                  <button type="button" class="chart-mode-btn active" data-cmode="workloads">Servicios (${workloadsList.length})</button>
+                  <button type="button" class="chart-mode-btn" data-cmode="subservices">Subcategorías (${report.byService?.length || 0})</button>
+                </div>` : '<span class="hint">Selecciona un servicio para filtrar</span>'}
+            </div>
+          </div>
+          <div class="service-bars" data-role="service-chart-bars"></div>
+        </div>
+      </div>
+
+      <div class="report-subtabs">
+        <div class="nav-tabs">
+          <button type="button" class="nav-tab active" data-rsub="findings">Hallazgos <span style="color:var(--text-dim)" data-role="shown-findings-count">${findingsAll.length}</span></button>
+          <button type="button" class="nav-tab" data-rsub="executive">Informe ejecutivo</button>
+          <button type="button" class="nav-tab" data-rsub="compliance">Cumplimiento <span style="color:var(--text-dim)">${totalControls}</span></button>
+          <button type="button" class="nav-tab" data-rsub="services">Servicios <span style="color:var(--text-dim)">${report.byService?.length || 0}</span></button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="toggle-translate" title="Traducir los hallazgos al español solo si lo requieres">
+            Traducir al español
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="expand-all">Expandir</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="collapse-all">Contraer</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="reset-filters">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <div class="workload-filter-strip" data-role="workload-strip"></div>
+
+      <div class="glass-panel filter-bar" data-role="filter-bar">
+        <input type="text" class="input" data-role="search-input" style="flex:1;min-width:230px;" placeholder="Buscar por título, regla, control CIS o recurso" />
+        <select class="select" data-role="status-select">
+          <option value="all">Todos los estados</option>
+          <option value="fail">No cumple</option>
+          <option value="manual">Revisión manual</option>
+          <option value="pass">Cumple</option>
+        </select>
+        <select class="select" data-role="sev-select">
+          <option value="all">Todas las severidades</option>
+          <option value="Critical">Crítica</option>
+          <option value="High">Alta</option>
+          <option value="Medium">Media</option>
+          <option value="Low">Baja</option>
+        </select>
+        <select class="select" data-role="service-select"></select>
+      </div>
+
+      <div data-role="subview-body"></div>
+
+      <div class="json-modal-backdrop" data-role="json-modal">
+        <div class="glass-panel json-modal">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="eyebrow">Inspector</div>
+              <h3 class="step-title" style="margin-top:2px;" data-role="modal-title">Recurso</h3>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-role="close-modal">Cerrar</button>
+          </div>
+          <pre data-role="modal-json"></pre>
+        </div>
+      </div>
+    `;
+
+    const body = container.querySelector('[data-role="subview-body"]');
+    const chartBars = container.querySelector('[data-role="service-chart-bars"]');
+    const workloadStrip = container.querySelector('[data-role="workload-strip"]');
+    const shownCountEl = container.querySelector('[data-role="shown-findings-count"]');
+    const translateBtn = container.querySelector('[data-action="toggle-translate"]');
+    const searchInput = container.querySelector('[data-role="search-input"]');
+    const statusSelect = container.querySelector('[data-role="status-select"]');
+    const sevSelect = container.querySelector('[data-role="sev-select"]');
+    const serviceSelect = container.querySelector('[data-role="service-select"]');
+    const filterBar = container.querySelector('[data-role="filter-bar"]');
+    const modal = container.querySelector('[data-role="json-modal"]');
+    const modalTitle = container.querySelector('[data-role="modal-title"]');
+    const modalJson = container.querySelector('[data-role="modal-json"]');
+
+    function renderServiceChart() {
+      if (state.chartGrouping === 'workloads' && workloadsList.length > 1) {
+        chartBars.innerHTML = workloadsList.map((w) => {
+          const t = Math.max(1, w.total);
+          return `
+            <div class="srv-bar-row" data-chart-wl="${esc(w.workload)}">
+              <div class="srv-bar-name" title="${esc(w.workload)}">${esc(w.workload)}</div>
+              <div class="srv-bar-track">
+                <div class="srv-seg-fail" style="width:${(w.fail / t) * 100}%"></div>
+                <div class="srv-seg-manual" style="width:${(w.manual / t) * 100}%"></div>
+                <div class="srv-seg-pass" style="width:${(w.pass / t) * 100}%"></div>
+              </div>
+              <div class="srv-bar-counts">${w.fail} / ${w.total}</div>
+            </div>`;
+        }).join('');
+
+        chartBars.querySelectorAll('[data-chart-wl]').forEach((row) => {
+          row.addEventListener('click', () => {
+            goFindings({ workload: row.getAttribute('data-chart-wl'), service: 'all' });
+          });
+        });
+      } else {
+        chartBars.innerHTML = (report.byService || []).map((s) => {
+          const t = Math.max(1, s.total);
+          return `
+            <div class="srv-bar-row" data-chart-srv="${esc(s.service)}">
+              <div class="srv-bar-name" title="${esc(s.service)}">${esc(s.service)}</div>
+              <div class="srv-bar-track">
+                <div class="srv-seg-fail" style="width:${(s.fail / t) * 100}%"></div>
+                <div class="srv-seg-manual" style="width:${(s.manual / t) * 100}%"></div>
+                <div class="srv-seg-pass" style="width:${(s.pass / t) * 100}%"></div>
+              </div>
+              <div class="srv-bar-counts">${s.fail} / ${s.total}</div>
+            </div>`;
+        }).join('');
+
+        chartBars.querySelectorAll('[data-chart-srv]').forEach((row) => {
+          row.addEventListener('click', () => {
+            goFindings({ workload: 'all', service: row.getAttribute('data-chart-srv') });
+          });
+        });
+      }
+    }
+
+    function renderWorkloadPills() {
+      const pillsHtml = [
+        `<button type="button" class="workload-pill ${state.workload === 'all' ? 'active' : ''}" data-wl="all">
+          <span>Todos los servicios</span>
+          <span class="workload-count">${sum.fail || 0}/${findingsAll.length}</span>
+        </button>`,
+        ...workloadsList.map((w) => `
+          <button type="button" class="workload-pill ${state.workload === w.workload ? 'active' : ''}" data-wl="${esc(w.workload)}">
+            <span>${esc(w.workload)}</span>
+            <span class="workload-count">${w.fail}/${w.total}</span>
+          </button>`)
+      ].join('');
+
+      workloadStrip.innerHTML = pillsHtml;
+      workloadStrip.querySelectorAll('[data-wl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.workload = btn.getAttribute('data-wl');
+          state.service = 'all';
+          syncFilterInputs();
+          renderWorkloadPills();
+          render();
+        });
+      });
+    }
+
+    function populateSubserviceDropdown() {
+      const availableSubservices = [...new Set(
+        findingsAll
+          .filter((f) => state.workload === 'all' || f.workload === state.workload)
+          .map((f) => f.service)
+      )].sort();
+
+      serviceSelect.innerHTML = [
+        `<option value="all">${state.workload === 'all' ? 'Todas las subcategorías' : `Subcategorías de ${esc(state.workload)}`}</option>`,
+        ...availableSubservices.map((srv) => `<option value="${esc(srv)}">${esc(srv)}</option>`)
+      ].join('');
+
+      if (!availableSubservices.includes(state.service)) {
+        state.service = 'all';
+      }
+      serviceSelect.value = state.service;
+    }
+
+    function syncFilterInputs() {
+      searchInput.value = state.search;
+      statusSelect.value = state.status;
+      sevSelect.value = state.severity;
+      populateSubserviceDropdown();
+      renderWorkloadPills();
+    }
+
+    function syncSubtabButtons() {
+      container.querySelectorAll('[data-rsub]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-rsub') === state.activeSubTab);
+      });
+    }
+
+    function syncTranslateButton() {
+      if (state.translating) {
+        translateBtn.textContent = 'Traduciendo hallazgos...';
+        translateBtn.disabled = true;
+        return;
+      }
+      translateBtn.disabled = false;
+      if (state.lang === 'es') {
+        translateBtn.textContent = 'Ver en inglés original';
+        translateBtn.classList.add('btn-lang-active');
+      } else {
+        translateBtn.textContent = 'Traducir al español';
+        translateBtn.classList.remove('btn-lang-active');
+      }
+    }
+
+    function getFiltered() {
+      const q = state.search.trim().toLowerCase();
+      return findingsAll.filter((f) => {
+        if (state.workload !== 'all' && f.workload !== state.workload) return false;
+        if (state.status !== 'all' && f.statusCode !== state.status) return false;
+        if (state.severity !== 'all' && f.severity !== state.severity) return false;
+        if (state.service !== 'all' && f.service !== state.service) return false;
+        if (!q) return true;
+        const fieldsToSearch = [
+          f.title, f.es?.title, f.eventCode, f.service, f.workload,
+          f.description, f.es?.description
+        ];
+        if (fieldsToSearch.some((v) => String(v || '').toLowerCase().includes(q))) return true;
+        if ((f.compliance || []).some((c) => `${c.name} ${c.reference}`.toLowerCase().includes(q))) return true;
+        return (f.affectedResources || []).some((r) => `${r.name} ${r.id}`.toLowerCase().includes(q));
+      });
+    }
+
+    function renderFindings() {
+      filterBar.style.display = 'flex';
+      workloadStrip.style.display = 'flex';
+      const list = getFiltered();
+      shownCountEl.textContent = list.length === findingsAll.length ? `${list.length}` : `${list.length} de ${findingsAll.length}`;
+
+      if (!list.length) {
+        body.innerHTML = `<div class="glass-panel empty-state">No hay hallazgos que coincidan con los filtros actuales.</div>`;
+        return;
+      }
+
+      body.innerHTML = `<div class="findings-list">${list.map((f, fIdx) => {
+        const open = state.expandedIds.has(f.id);
+        const cis = (f.compliance || []).slice(0, 2)
+          .map((c) => `<span class="meta-sep">/</span><span>${esc(c.name)} ${esc(c.reference)}</span>`).join('');
+
+        const serviceTag = f.workload && f.workload !== f.service
+          ? `${esc(f.workload)} · ${esc(f.service)}`
+          : esc(f.service);
+
+        const dispTitle = getFieldText(f, 'title');
+        const dispDesc = getFieldText(f, 'description');
+        const dispRat = getFieldText(f, 'rationale');
+        const dispRem = getFieldText(f, 'remediation');
+
+        const resources = f.affectedResources?.length ? `
+          <div class="section-label">Recursos (${f.affectedResources.length})</div>
+          <div class="resources-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Recurso</th><th>Tipo</th><th>Región</th><th></th></tr></thead>
+              <tbody>
+                ${f.affectedResources.map((r, rIdx) => `
+                  <tr>
+                    <td>${esc(r.name)}${r.id ? `<div class="sub">${esc(r.id)}</div>` : ''}</td>
+                    <td>${esc(r.type)}</td>
+                    <td>${esc(r.region)}</td>
+                    <td style="text-align:right;"><button type="button" class="btn btn-ghost btn-sm" data-inspect-f="${fIdx}" data-inspect-r="${rIdx}">Ver objeto</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : '';
+
+        const refs = f.references?.length ? `
+          <div class="ref-links">
+            ${f.references.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Referencia ${i + 1}</a>`).join('')}
+          </div>` : '';
+
+        return `
+          <article class="finding-card ${open ? 'expanded' : ''}" data-fid="${esc(f.id)}" data-sev="${esc(f.severity)}" data-status="${esc(f.statusCode)}">
+            <div class="finding-summary" data-toggle-fid="${esc(f.id)}">
+              <div class="finding-title-wrap">
+                <div class="finding-title">${esc(dispTitle)}</div>
+                <div class="finding-meta-row">
+                  <span class="status-badge st-${esc(f.statusCode)}">${STATUS_LABELS[f.statusCode] || f.statusCode}</span>
+                  <span class="meta-sep">/</span>
+                  <span class="sev-badge sev-${esc(f.severity)}">${sevLabel(f.severity)}</span>
+                  <span class="meta-sep">/</span>
+                  <span style="color:#d4d0c9;">${serviceTag}</span>
+                  ${f.affectedResources?.length ? `<span class="meta-sep">/</span><span>${f.affectedResources.length} recurso(s)</span>` : ''}
+                  ${cis}
+                </div>
+              </div>
+              <span class="chevron"></span>
+            </div>
+            <div class="finding-details">
+              <div class="detail-columns">
+                <div class="detail-block">
+                  <h4>Descripción</h4>
+                  <p>${esc(dispDesc || 'Sin descripción.')}</p>
+                  ${dispRat ? `<h4 style="margin-top:14px;">Justificación</h4><p>${esc(dispRat)}</p>` : ''}
+                </div>
+                <div class="detail-block">
+                  <h4>Remediación</h4>
+                  <pre>${esc(dispRem || 'Revisar la configuración en el portal de administración.')}</pre>
+                </div>
+              </div>
+              <div class="section-label">Regla</div>
+              <code>${esc(f.eventCode)}</code>
+              ${resources}
+              ${refs}
+            </div>
+          </article>`;
+      }).join('')}</div>`;
+
+      body.querySelectorAll('[data-toggle-fid]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-toggle-fid');
+          state.expandedIds.has(id) ? state.expandedIds.delete(id) : state.expandedIds.add(id);
+          render();
+        });
+      });
+
+      body.querySelectorAll('[data-inspect-f]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const r = list[Number(btn.dataset.inspectF)]?.affectedResources?.[Number(btn.dataset.inspectR)];
+          if (!r) return;
+          modalTitle.textContent = r.name;
+          modalJson.textContent = JSON.stringify(r.metadata || r, null, 2);
+          modal.classList.add('open');
+        });
+      });
+    }
+
+    function renderCompliance() {
+      filterBar.style.display = 'none';
+      workloadStrip.style.display = 'none';
+      const frameworks = report.complianceFrameworks || [];
+      if (!frameworks.length) {
+        body.innerHTML = `<div class="glass-panel empty-state">Este reporte no contiene controles de marcos normativos.</div>`;
+        return;
+      }
+
+      body.innerHTML = frameworks.map((fw) => {
+        const total = Math.max(1, fw.pass + fw.fail + fw.manual);
+        const pct = Math.round((fw.pass / Math.max(1, fw.pass + fw.fail)) * 100);
+        return `
+          <div class="glass-panel" style="padding:24px;margin-bottom:16px;">
+            <div class="framework-head">
+              <div>
+                <div class="eyebrow">Marco normativo</div>
+                <h3 class="step-title" style="margin-top:4px;">${esc(fw.framework)}</h3>
+                <p class="step-desc">${fw.pass} cumplen, ${fw.fail} no cumplen, ${fw.manual} en revisión manual</p>
+              </div>
+              <div class="framework-score">${pct}<small style="font-size:0.9rem;color:var(--text-dim);">%</small></div>
+            </div>
+            <div class="srv-bar-track" style="margin-bottom:18px;">
+              <div class="srv-seg-pass" style="width:${(fw.pass / total) * 100}%"></div>
+              <div class="srv-seg-manual" style="width:${(fw.manual / total) * 100}%"></div>
+              <div class="srv-seg-fail" style="width:${(fw.fail / total) * 100}%"></div>
+            </div>
+            <div class="resources-table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Control</th><th>Perfil</th><th>Título</th><th>Servicio</th><th>Severidad</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                  ${fw.controls.map((c) => {
+                    const linkedFinding = findingById.get(c.findingId);
+                    const cTitle = linkedFinding ? getFieldText(linkedFinding, 'title') : c.title;
+                    return `
+                      <tr>
+                        <td style="color:#f4f1ec;font-variant-numeric:tabular-nums;">${esc(c.reference)}</td>
+                        <td>${esc(c.profile)}</td>
+                        <td>${esc(cTitle)}</td>
+                        <td>${esc(c.service)}</td>
+                        <td><span class="sev-badge sev-${esc(c.severity)}">${sevLabel(c.severity)}</span></td>
+                        <td><span class="status-badge st-${esc(c.statusCode)}">${STATUS_LABELS[c.statusCode]}</span></td>
+                        <td style="text-align:right;"><button type="button" class="btn btn-ghost btn-sm" data-jump-finding="${esc(c.findingId)}">Detalle</button></td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }).join('');
+
+      body.querySelectorAll('[data-jump-finding]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fid = btn.getAttribute('data-jump-finding');
+          Object.assign(state, { activeSubTab: 'findings', workload: 'all', status: 'all', severity: 'all', service: 'all', search: '' });
+          state.expandedIds.add(fid);
+          syncSubtabButtons();
+          syncFilterInputs();
+          render();
+          const card = body.querySelector(`[data-fid="${CSS.escape(fid)}"]`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function renderServices() {
+      filterBar.style.display = 'none';
+      workloadStrip.style.display = 'none';
+      body.innerHTML = `<div class="service-grid">
+        ${(report.byService || []).map((s) => {
+          const score = s.fail + s.pass > 0 ? Math.round((s.pass / (s.fail + s.pass)) * 100) : 100;
+          const t = Math.max(1, s.total);
+          return `
+            <div class="glass-card" style="cursor:pointer;" data-open-service="${esc(s.service)}">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <h3 style="font-size:0.9rem;font-weight:600;">${esc(s.service)}</h3>
+                <span style="font-size:1.1rem;font-weight:300;">${score}%</span>
+              </div>
+              <p class="step-desc" style="margin-bottom:14px;">${s.fail} no cumplen (${s.criticalOrHigh} críticas o altas), ${s.pass} cumplen, ${s.manual} manuales</p>
+              <div class="srv-bar-track">
+                <div class="srv-seg-fail" style="width:${(s.fail / t) * 100}%"></div>
+                <div class="srv-seg-manual" style="width:${(s.manual / t) * 100}%"></div>
+                <div class="srv-seg-pass" style="width:${(s.pass / t) * 100}%"></div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+
+      body.querySelectorAll('[data-open-service]').forEach((card) => {
+        card.addEventListener('click', () => {
+          goFindings({ workload: 'all', service: card.getAttribute('data-open-service') });
+        });
+      });
+    }
+
+    function renderExecutive() {
+      filterBar.style.display = 'none';
+      workloadStrip.style.display = 'none';
+      if (global.MonkeyDiagnosticEngine) {
+        global.MonkeyDiagnosticEngine.renderExecutiveDocument(body, report, {
+          standalone: Boolean(options.standalone),
+          compucadLogoLightSrc: options.compucadLogoLightSrc || '/compucad-logo-light.png',
+          onUploadClientLogo: options.onUploadClientLogo
+            ? async (dataUri) => {
+                await options.onUploadClientLogo(dataUri);
+                report.clientLogo = dataUri;
+                renderExecutive();
+              }
+            : null,
+          onExportExecutiveHtml: options.onExportExecutiveHtml || null
+        });
+      } else {
+        body.innerHTML = `<div class="glass-panel empty-state">El módulo de informe ejecutivo no está cargado.</div>`;
+      }
+    }
+
+    function render() {
+      syncTranslateButton();
+      if (state.activeSubTab === 'executive') renderExecutive();
+      else if (state.activeSubTab === 'compliance') renderCompliance();
+      else if (state.activeSubTab === 'services') renderServices();
+      else renderFindings();
+    }
+
+    function goFindings(patch) {
+      Object.assign(state, patch, { activeSubTab: 'findings' });
+      syncSubtabButtons();
+      syncFilterInputs();
+      render();
+    }
+
+    // Evento de traduccion bajo demanda (opcional para el usuario)
+    translateBtn.addEventListener('click', async () => {
+      if (state.lang === 'es') {
+        state.lang = 'en';
+        render();
+        return;
+      }
+
+      const missingTranslation = findingsAll.some((f) => !f.es || !f.es.title);
+      if (missingTranslation && !options.standalone) {
+        state.translating = true;
+        syncTranslateButton();
+        try {
+          const res = await fetch('/api/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scanId: report.id, findings: findingsAll })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const map = data.translations || {};
+            findingsAll.forEach((f, idx) => {
+              if (map[f.id]) {
+                f.es = map[f.id];
+                if (report.findings && report.findings[idx]) {
+                  report.findings[idx].es = map[f.id];
+                }
+              }
+            });
+          }
+        } catch {
+          // Si no hay red, se usa el diccionario tecnico local integrado
+        } finally {
+          state.translating = false;
+        }
+      }
+
+      state.lang = 'es';
+      render();
+    });
+
+    container.querySelectorAll('[data-cmode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.chartGrouping = btn.getAttribute('data-cmode');
+        container.querySelectorAll('[data-cmode]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-cmode') === state.chartGrouping);
+        });
+        renderServiceChart();
+      });
+    });
+
+    container.querySelectorAll('[data-rsub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeSubTab = btn.getAttribute('data-rsub');
+        syncSubtabButtons();
+        render();
+      });
+    });
+
+    searchInput.addEventListener('input', () => { state.search = searchInput.value; render(); });
+    statusSelect.addEventListener('change', () => { state.status = statusSelect.value; render(); });
+    sevSelect.addEventListener('change', () => { state.severity = sevSelect.value; render(); });
+    serviceSelect.addEventListener('change', () => { state.service = serviceSelect.value; render(); });
+
+    container.querySelectorAll('[data-quick-status]').forEach((card) => {
+      card.addEventListener('click', () => goFindings({ status: card.getAttribute('data-quick-status'), severity: 'all' }));
+    });
+
+    container.querySelectorAll('[data-filter-sev]').forEach((el) => {
+      el.addEventListener('click', () => goFindings({ severity: el.getAttribute('data-filter-sev'), status: 'fail' }));
+    });
+
+    container.querySelector('[data-action="expand-all"]').addEventListener('click', () => {
+      getFiltered().forEach((f) => state.expandedIds.add(f.id));
+      render();
+    });
+    container.querySelector('[data-action="collapse-all"]').addEventListener('click', () => {
+      state.expandedIds.clear();
+      render();
+    });
+    container.querySelector('[data-action="reset-filters"]').addEventListener('click', () => {
+      Object.assign(state, { search: '', workload: 'all', status: 'all', severity: 'all', service: 'all' });
+      syncFilterInputs();
+      render();
+    });
+
+    container.querySelector('[data-role="close-modal"]').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    renderServiceChart();
+    syncFilterInputs();
+    render();
+  }
+
+  global.MonkeyReportEngine = { renderReport };
+})(window);
+</script>
+  <script>
+    (function() {
+      const raw = document.getElementById('monkey-standalone-data').textContent;
+      const report = JSON.parse(raw);
+      const root = document.getElementById('standaloneReportRoot');
+      window.MonkeyReportEngine.renderReport(root, report, {
+        standalone: true,
+        compucadLogoLightSrc: "data:image/png;base64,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"
+      });
+    })();
+  </script>
+</body>
+</html>
