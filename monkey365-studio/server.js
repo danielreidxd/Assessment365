@@ -4,23 +4,26 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { DEMO_SCANS } = require('./sample-data/demo-scans');
 const { slugify, createClientManager, createTranslationManager } = require('./lib/studio-services');
+const { createAiAssessmentManager } = require('./lib/ai-assessment-service');
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3650;
 const STUDIO_ROOT = __dirname;
 const PUBLIC_DIR = path.join(STUDIO_ROOT, 'public');
 const SCANS_DIR = path.join(STUDIO_ROOT, 'scans');
+const AI_SCANS_DIR = path.join(STUDIO_ROOT, 'scans-ai');
 const EXPORTS_DIR = path.join(STUDIO_ROOT, 'exports');
 const TEMP_DIR = path.join(STUDIO_ROOT, '.tmp');
 const DATA_DIR = path.join(STUDIO_ROOT, 'data');
 
 const clientManager = createClientManager(DATA_DIR);
 const translationManager = createTranslationManager(DATA_DIR);
+const aiManager = createAiAssessmentManager({ aiScansDir: AI_SCANS_DIR, slugify });
 
 const MONKEY_SRC_DIR = process.env.MONKEY365_SRC ||
   path.resolve(STUDIO_ROOT, '..', 'monkey365-main', 'src', 'monkey365');
 const MONKEY_PSD1 = path.join(MONKEY_SRC_DIR, 'monkey365.psd1');
 
-for (const dir of [SCANS_DIR, EXPORTS_DIR, TEMP_DIR]) {
+for (const dir of [SCANS_DIR, AI_SCANS_DIR, EXPORTS_DIR, TEMP_DIR]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
@@ -59,9 +62,14 @@ function walkFiles(dir, ext, results = []) {
   return results;
 }
 
-// ---------------------------------------------------------------------------
-// Indexador del catalogo real de Monkey365 (Collectors, Rulesets y Reglas)
-// ---------------------------------------------------------------------------
+function formatVisualFrameworkName(rawName) {
+  const str = String(rawName || '').trim();
+  if (!str) return 'Rules 365';
+  if (/monkey\s*365|monkey/i.test(str)) {
+    return 'Rules 365';
+  }
+  return str;
+}
 let cachedCatalog = null;
 let cachedRuleMap = null;
 
@@ -184,9 +192,9 @@ function buildCatalog() {
         fileName,
         fullPath: rf,
         targetInstance,
-        frameworkName: json.framework?.name || fileName.replace('.json', ''),
+        frameworkName: formatVisualFrameworkName(json.framework?.name || fileName.replace('.json', '')),
         version: json.framework?.version || '1.0',
-        about: json.about || '',
+        about: (json.about || '').replace(/monkey\s*365/gi, 'Rules 365'),
         ruleCount: ruleEntries.length,
         extends: json.extends || []
       });
@@ -324,8 +332,9 @@ function normalizeOcsfScan(scanMeta, rawEntries) {
   for (const item of entries) {
     if (!item || typeof item !== 'object') continue;
 
-    const eventCode = item.metadata?.eventCode || item.findingId || item.findingInfo?.id || 'finding_rule';
-    const catalogRule = ruleMap.get(String(eventCode).toLowerCase());
+    const rawEventCode = item.metadata?.eventCode || item.findingId || item.findingInfo?.id || 'finding_rule';
+    const catalogRule = ruleMap.get(String(rawEventCode).toLowerCase());
+    const eventCode = String(rawEventCode).replace(/^Monkey365--?/i, 'rules365_');
     const statusCode = normalizeStatus(item.statusCode || item.status);
     const severity = normalizeSeverity(item.severity, catalogRule?.level, statusCode);
     const service =
@@ -357,9 +366,10 @@ function normalizeOcsfScan(scanMeta, rawEntries) {
       if (Array.isArray(rawComp)) {
         for (const c of rawComp) {
           if (c && (c.name || c.reference)) {
+            const cleanFwName = formatVisualFrameworkName(c.name || 'Rules 365');
             compliance.push({
-              name: c.name || 'Benchmark',
-              version: c.version || '',
+              name: cleanFwName,
+              version: cleanFwName === 'Rules 365' ? '' : (c.version || ''),
               reference: c.reference || 'N/A',
               profile: c.profile || 'Level 1'
             });
@@ -489,10 +499,13 @@ function normalizeOcsfScan(scanMeta, rawEntries) {
     controls: fw.controls.sort((a, b) => String(a.reference).localeCompare(String(b.reference), undefined, { numeric: true }))
   }));
 
-  const fwSummary = scanMeta.frameworkSummary ||
+  const rawFwSummary = scanMeta.frameworkSummary
+    ? String(scanMeta.frameworkSummary).replace(/monkey\s*365(\s+for\s+entra\s+id)?(\s+v[0-9.]+)?/gi, 'Rules 365').replace(/monkey\s+entra/gi, 'Rules 365')
+    : '';
+  const fwSummary = rawFwSummary ||
     (complianceFrameworks.length > 1
       ? `${complianceFrameworks.length} marcos (${complianceFrameworks.map((f) => f.framework).join(' · ')})`
-      : complianceFrameworks[0]?.framework || 'Monkey365 Security Baseline');
+      : complianceFrameworks[0]?.framework || 'Rules 365');
 
   translationManager.attachCachedTranslations(findings);
   const resolvedClientName = scanMeta.clientName || (scanMeta.isDemo ? 'Demostración' : detectedTenantName || 'Sin cliente asignado');
@@ -500,7 +513,7 @@ function normalizeOcsfScan(scanMeta, rawEntries) {
 
   return {
     id: scanMeta.id,
-    name: scanMeta.name || `Reporte ${detectedProvider || 'Monkey365'} - ${detectedTenantName || 'Tenant'}`,
+    name: scanMeta.name || `Reporte ${detectedProvider || 'Cloud'} - ${detectedTenantName || 'Tenant'}`,
     clientName: resolvedClientName,
     clientId: scanMeta.clientId || null,
     clientLogo: resolvedClientLogo,
@@ -564,7 +577,7 @@ function listSavedScans() {
 
         list.push({
           id,
-          name: raw.name || `${first.cloud?.provider || 'Monkey365'} — ${tenantName}`,
+          name: raw.name || `${first.cloud?.provider || 'Cloud'} — ${tenantName}`,
           clientName: inferredClient,
           clientId: raw.clientId || null,
           isDemo: false,
@@ -616,6 +629,23 @@ function loadScanById(id) {
     return normalizeOcsfScan({ ...raw, id: safeId }, raw.entries);
   }
   if (raw.findings && raw.summary) {
+    raw.frameworkSummary = String(raw.frameworkSummary || 'Rules 365')
+      .replace(/monkey\s*365(\s+for\s+entra\s+id)?(\s+v[0-9.]+)?/gi, 'Rules 365')
+      .replace(/monkey\s+entra(\s+v[0-9.]+)?/gi, 'Rules 365');
+    if (Array.isArray(raw.complianceFrameworks)) {
+      raw.complianceFrameworks.forEach((fw) => {
+        fw.framework = formatVisualFrameworkName(fw.framework);
+      });
+    }
+    raw.findings.forEach((f) => {
+      if (f.eventCode) f.eventCode = String(f.eventCode).replace(/^Monkey365--?/i, 'rules365_');
+      if (Array.isArray(f.compliance)) {
+        f.compliance.forEach((c) => {
+          c.name = formatVisualFrameworkName(c.name);
+          if (c.name === 'Rules 365') c.version = '';
+        });
+      }
+    });
     translationManager.attachCachedTranslations(raw.findings);
     return raw;
   }
@@ -630,7 +660,7 @@ function buildPowerShellPreview(cfg) {
     return [
       `Import-Module "${MONKEY_PSD1}" -Force`,
       '',
-      '# Fase 1: Microsoft Entra ID (monkey_entra_0.1.json)',
+      '# Fase 1: Microsoft Entra ID (Rules 365)',
       `Invoke-Monkey365 -IncludeEntraID -RuleSet "...\\monkey_entra_0.1.json" -ExportTo JSON -Threads ${Number(cfg.threads) || 2}`,
       '',
       '# Fase 2: Microsoft 365 + Entra ID (cis_m365_7.0.0.json)',
@@ -799,7 +829,7 @@ function generateStandaloneHtml(reportData) {
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+        <button type="button" class="btn btn-primary btn-sm" onclick="var t=document.title;document.title=' ';window.print();setTimeout(function(){document.title=t;},600);">
           Imprimir / Guardar PDF
         </button>
       </div>
@@ -820,6 +850,10 @@ function generateStandaloneHtml(reportData) {
         standalone: true,
         compucadLogoLightSrc: ${JSON.stringify(lightLogoDataUri)}
       });
+
+      const origTitle = document.title;
+      window.addEventListener('beforeprint', function() { document.title = ' '; });
+      window.addEventListener('afterprint', function() { document.title = origTitle; });
     })();
   </script>
 </body>
@@ -853,13 +887,20 @@ function generateStandaloneExecutiveDocHtml(reportData, customDocInnerHtml = '')
 </head>
 <body class="exec-standalone-body printing-exec-doc">
   <div class="exec-standalone-bar no-print">
-    <button type="button" class="btn btn-primary btn-sm" style="background:#111827;color:#ffffff;border-color:#111827;" onclick="window.print()">
+    <button type="button" class="btn btn-primary btn-sm" style="background:#111827;color:#ffffff;border-color:#111827;" onclick="var t=document.title;document.title=' ';window.print();setTimeout(function(){document.title=t;},600);">
       Imprimir / Guardar como PDF
     </button>
   </div>
   <div id="execStandaloneMount">
     ${resolvedCustomHtml ? `<div class="exec-document-canvas">${resolvedCustomHtml}</div>` : ''}
   </div>
+  <script>
+    (function() {
+      const origTitle = document.title;
+      window.addEventListener('beforeprint', function() { document.title = ' '; });
+      window.addEventListener('afterprint', function() { document.title = origTitle; });
+    })();
+  </script>
   ${!resolvedCustomHtml ? `
     <script id="exec-doc-data" type="application/json">${safeJson}</script>
     <script>${diagJs}</script>
@@ -868,6 +909,110 @@ function generateStandaloneExecutiveDocHtml(reportData, customDocInnerHtml = '')
         const rep = JSON.parse(document.getElementById('exec-doc-data').textContent);
         window.MonkeyDiagnosticEngine.renderExecutiveDocument(
           document.getElementById('execStandaloneMount'),
+          rep,
+          { standalone: true, standaloneDocOnly: true, compucadLogoLightSrc: ${JSON.stringify(lightLogoDataUri)} }
+        );
+      })();
+    </script>
+  ` : ''}
+</body>
+</html>`;
+}
+
+// ---------------------------------------------------------------------------
+// Estado SSE y Generador HTML Independiente para Modulo Assessment de IA
+// ---------------------------------------------------------------------------
+const activeAiAssessment = {
+  running: false,
+  startedAt: null,
+  process: null,
+  logs: [],
+  deviceCode: null,
+  resultAssessmentId: null,
+  error: null
+};
+const aiSseClients = new Set();
+
+function broadcastAiSse(event, payload) {
+  const msg = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const res of aiSseClients) {
+    try {
+      res.write(msg);
+    } catch {
+      aiSseClients.delete(res);
+    }
+  }
+}
+
+function appendAiLog(line) {
+  const clean = String(line || '').replace(/\r/g, '').trim();
+  if (!clean) return;
+  const entry = { ts: new Date().toISOString(), text: clean };
+  activeAiAssessment.logs.push(entry);
+  if (activeAiAssessment.logs.length > 1000) activeAiAssessment.logs.shift();
+
+  const codeMatch = clean.match(/enter the code\s+([A-Z0-9]{7,12})\s+to authenticate/i) ||
+    clean.match(/c[oó]digo\s+([A-Z0-9]{7,12})/i);
+  if (codeMatch) {
+    activeAiAssessment.deviceCode = {
+      code: codeMatch[1],
+      url: 'https://microsoft.com/devicelogin',
+      message: clean
+    };
+    broadcastAiSse('devicecode', activeAiAssessment.deviceCode);
+  }
+  broadcastAiSse('log', entry);
+}
+
+function generateStandaloneAiReportHtml(aiData, customDocInnerHtml = '') {
+  const css = fs.readFileSync(path.join(PUBLIC_DIR, 'styles.css'), 'utf8');
+  const aiReportJs = fs.readFileSync(path.join(PUBLIC_DIR, 'ai-report-engine.js'), 'utf8');
+  const lightLogoDataUri = getEmbeddedLogoDataUri('compucad-logo-light.png') || getEmbeddedLogoDataUri('compucad-logo.png');
+  const safeTitle = String(aiData?.name || 'Assessment de Seguridad y Gobierno Microsoft 365 Copilot')
+    .replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+
+  const resolvedCustomHtml = customDocInnerHtml
+    ? customDocInnerHtml.replace(/src="\/compucad-logo-light\.png"/g, `src="${lightLogoDataUri}"`)
+    : '';
+  const safeJson = JSON.stringify(aiData || {}).replace(/<\/script/gi, '<\\/script');
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <style>
+    ${css}
+    body.exec-standalone-body { background: #e5e7eb; color: #111827; padding: 24px 12px; }
+    .exec-standalone-bar { max-width: 880px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 10px; }
+    @media print { body.exec-standalone-body { background: #ffffff; padding: 0; } .exec-standalone-bar { display: none !important; } }
+  </style>
+</head>
+<body class="exec-standalone-body printing-exec-doc">
+  <div class="exec-standalone-bar no-print">
+    <button type="button" class="btn btn-primary btn-sm" style="background:#111827;color:#ffffff;border-color:#111827;" onclick="var t=document.title;document.title=' ';window.print();setTimeout(function(){document.title=t;},600);">
+      Imprimir / Guardar como PDF
+    </button>
+  </div>
+  <div id="aiExecStandaloneMount">
+    ${resolvedCustomHtml ? `<div class="exec-document-canvas">${resolvedCustomHtml}</div>` : ''}
+  </div>
+  <script>
+    (function() {
+      const origTitle = document.title;
+      window.addEventListener('beforeprint', function() { document.title = ' '; });
+      window.addEventListener('afterprint', function() { document.title = origTitle; });
+    })();
+  </script>
+  ${!resolvedCustomHtml ? `
+    <script id="ai-exec-doc-data" type="application/json">${safeJson}</script>
+    <script>${aiReportJs}</script>
+    <script>
+      (function() {
+        const rep = JSON.parse(document.getElementById('ai-exec-doc-data').textContent);
+        window.CompucadAiReportEngine.renderAiExecutiveDocument(
+          document.getElementById('aiExecStandaloneMount'),
           rep,
           { standalone: true, standaloneDocOnly: true, compucadLogoLightSrc: ${JSON.stringify(lightLogoDataUri)} }
         );
@@ -1244,6 +1389,247 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { fileName, savedPath: savedExportPath, html });
     }
 
+    // =========================================================================
+    // RUTAS DEL MODULO INDEPENDIENTE: ASSESSMENT DE IA (MICROSOFT 365 COPILOT)
+    // =========================================================================
+    if (req.method === 'GET' && pathname === '/api/ai/meta') {
+      return sendJson(res, 200, {
+        folders: aiManager.OFFICIAL_FOLDERS,
+        references: aiManager.OFFICIAL_REFERENCES,
+        statusLabels: aiManager.EVIDENCE_STATUS_LABELS,
+        annexBPrompt: aiManager.ANNEX_B_PROMPT_TEMPLATE
+      });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/ai/stream') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive'
+      });
+      res.write(`event: state\ndata: ${JSON.stringify({
+        running: activeAiAssessment.running,
+        startedAt: activeAiAssessment.startedAt,
+        logs: activeAiAssessment.logs,
+        deviceCode: activeAiAssessment.deviceCode,
+        resultAssessmentId: activeAiAssessment.resultAssessmentId,
+        error: activeAiAssessment.error
+      })}\n\n`);
+      aiSseClients.add(res);
+      req.on('close', () => aiSseClients.delete(res));
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/ai/assessments') {
+      return sendJson(res, 200, { assessments: aiManager.listAssessments() });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ai/assessments/stop') {
+      if (activeAiAssessment.running && activeAiAssessment.process) {
+        activeAiAssessment.process.kill();
+        activeAiAssessment.running = false;
+        activeAiAssessment.process = null;
+        appendAiLog('[WARN] Recoleccion de Assessment de IA detenida por el usuario.');
+        broadcastAiSse('finished', { code: -1, error: 'Detenido manualmente.' });
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ai/assessments/start') {
+      if (activeAiAssessment.running) {
+        return sendJson(res, 409, { error: 'Ya hay una recoleccion de Assessment de IA en ejecucion.' });
+      }
+      const cfg = JSON.parse(await readBody(req));
+      if (!cfg.name || !String(cfg.name).trim()) {
+        return sendJson(res, 400, { error: 'El nombre del assessment de IA es obligatorio.' });
+      }
+
+      const clientResolution = clientManager.ensureClient(cfg.clientName, {
+        forceCreate: Boolean(cfg.forceNewClient),
+        existingClientId: cfg.clientId || null,
+        logoDataUri: cfg.clientLogo || null
+      });
+      if (clientResolution.needsConfirmation) {
+        return sendJson(res, 409, {
+          needsClientConfirmation: true,
+          proposedName: clientResolution.proposedName,
+          similarMatches: clientResolution.similarMatches
+        });
+      }
+
+      const activeClient = clientResolution.client;
+      const { data: createdExp, expeditionDir } = aiManager.createExpedition({
+        ...cfg,
+        name: String(cfg.name).trim(),
+        clientId: activeClient.id,
+        clientName: activeClient.name,
+        clientLogo: cfg.clientLogo || activeClient.logoDataUri || ''
+      });
+
+      if (cfg.connectionMode === 'documentary') {
+        return sendJson(res, 200, {
+          ok: true,
+          mode: 'documentary',
+          assessmentId: createdExp.id,
+          expeditionDir: path.relative(STUDIO_ROOT, expeditionDir),
+          assessment: createdExp
+        });
+      }
+
+      if (!fs.existsSync(MONKEY_PSD1)) {
+        return sendJson(res, 400, { error: `No se encontro el motor local en ${MONKEY_PSD1}. Usa el Modo solo documental.` });
+      }
+
+      const runId = `airun_${Date.now()}`;
+      const runOutputDir = path.join(TEMP_DIR, runId);
+      const cfgFile = path.join(TEMP_DIR, `${runId}_config.json`);
+      fs.mkdirSync(runOutputDir, { recursive: true });
+      fs.writeFileSync(cfgFile, JSON.stringify({
+        ...cfg,
+        clientId: activeClient.id,
+        clientName: activeClient.name
+      }, null, 2), 'utf8');
+
+      activeAiAssessment.running = true;
+      activeAiAssessment.startedAt = new Date().toISOString();
+      activeAiAssessment.logs = [];
+      activeAiAssessment.deviceCode = null;
+      activeAiAssessment.resultAssessmentId = createdExp.id;
+      activeAiAssessment.error = null;
+
+      broadcastAiSse('started', { startedAt: activeAiAssessment.startedAt, assessmentId: createdExp.id });
+      appendAiLog(`[AI-STUDIO] Expediente creado con estructura 00_Control..09_Informe en: ${path.relative(STUDIO_ROOT, expeditionDir)}`);
+
+      const aiRunnerScript = path.join(STUDIO_ROOT, 'ps-ai-runner.ps1');
+      const ps = spawn('powershell.exe', [
+        '-NoProfile',
+        '-ExecutionPolicy', 'Bypass',
+        '-File', aiRunnerScript,
+        '-ConfigJsonPath', cfgFile,
+        '-MonkeyModulePath', MONKEY_PSD1,
+        '-OutputDir', runOutputDir
+      ], { windowsHide: false });
+
+      activeAiAssessment.process = ps;
+      let aiCollectedJsonPath = '';
+
+      const handleAiChunk = (chunk) => {
+        const text = chunk.toString('utf8');
+        for (const line of text.split('\n')) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          if (trimmed.startsWith('[AI_RESULT_JSON]')) {
+            aiCollectedJsonPath = trimmed.replace('[AI_RESULT_JSON]', '').trim();
+          }
+          appendAiLog(trimmed);
+        }
+      };
+
+      ps.stdout.on('data', handleAiChunk);
+      ps.stderr.on('data', handleAiChunk);
+
+      ps.on('close', (code) => {
+        activeAiAssessment.running = false;
+        activeAiAssessment.process = null;
+
+        if (aiCollectedJsonPath && fs.existsSync(aiCollectedJsonPath)) {
+          try {
+            const collectedPayload = parseJsonTextSmart(readTextSmart(aiCollectedJsonPath));
+            aiManager.applyCollectedPayload(createdExp.id, collectedPayload);
+            appendAiLog('[AI-STUDIO] Evidencias E1..E7 y Bitacora Anexo A sincronizadas en el expediente.');
+          } catch (err) {
+            activeAiAssessment.error = `Error al procesar datos recolectados: ${err.message}`;
+            appendAiLog(`[ERROR] ${activeAiAssessment.error}`);
+          }
+        } else if (code !== 0) {
+          activeAiAssessment.error = `La recoleccion finalizo con codigo ${code}. El expediente permanece disponible en modo documental.`;
+        }
+
+        broadcastAiSse('finished', {
+          code,
+          resultAssessmentId: createdExp.id,
+          error: activeAiAssessment.error
+        });
+      });
+
+      return sendJson(res, 200, {
+        ok: true,
+        mode: 'readonly_api',
+        assessmentId: createdExp.id
+      });
+    }
+
+    if (pathname.startsWith('/api/ai/assessments/')) {
+      const rest = pathname.slice('/api/ai/assessments/'.length);
+      const parts = rest.split('/');
+      const targetId = decodeURIComponent(parts[0]);
+      const subAction = parts[1] || '';
+
+      if (req.method === 'GET' && !subAction) {
+        const found = aiManager.loadAssessmentById(targetId, clientManager);
+        if (!found) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+        return sendJson(res, 200, found);
+      }
+
+      if (req.method === 'PUT' && !subAction) {
+        const patch = JSON.parse(await readBody(req));
+        if (patch.clientLogo) {
+          const current = aiManager.loadAssessmentById(targetId, clientManager);
+          if (current && !current.isDemo) {
+            clientManager.setClientLogo({
+              clientId: current.clientId,
+              clientName: current.clientName,
+              logoDataUri: patch.clientLogo
+            });
+          }
+        }
+        const updated = aiManager.updateAssessment(targetId, patch);
+        if (!updated) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+        return sendJson(res, 200, updated);
+      }
+
+      if (req.method === 'DELETE' && !subAction) {
+        aiManager.deleteAssessment(targetId);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (req.method === 'POST' && subAction === 'evidence-file') {
+        const body = JSON.parse(await readBody(req));
+        const updated = aiManager.addEvidenceAttachment(targetId, body);
+        return sendJson(res, 200, updated);
+      }
+
+      if (req.method === 'POST' && subAction === 'export-html') {
+        const body = JSON.parse(await readBody(req) || '{}');
+        const aiData = body.assessment || aiManager.loadAssessmentById(targetId, clientManager);
+        if (!aiData) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+
+        const html = generateStandaloneAiReportHtml(aiData, body.customDocHtml || '');
+        aiManager.saveFinalReportToExpedition(targetId, html);
+
+        const slug = slugify(`${aiData.clientName || ''}-${aiData.name || 'copilot'}`, 'informe-ia-copilot');
+        const fileName = `informe-ia-copilot-${slug}-${new Date().toISOString().slice(0, 10)}.html`;
+        const savedExportPath = path.join(EXPORTS_DIR, fileName);
+        fs.writeFileSync(savedExportPath, html, 'utf8');
+        return sendJson(res, 200, { fileName, savedPath: savedExportPath, html });
+      }
+
+      if (req.method === 'GET' && subAction === 'export-zip') {
+        const aiData = aiManager.loadAssessmentById(targetId, clientManager);
+        if (!aiData) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+
+        const html = generateStandaloneAiReportHtml(aiData, '');
+        const { buffer, fileName } = aiManager.buildExpeditionZip(targetId, html);
+        res.writeHead(200, {
+          'Content-Type': 'application/zip',
+          'Content-Disposition': `attachment; filename="${fileName}"`,
+          'Content-Length': buffer.length
+        });
+        res.end(buffer);
+        return;
+      }
+    }
+
     // Archivos estaticos en /public
     let relPath = pathname === '/' ? '/index.html' : pathname;
     const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
@@ -1288,5 +1674,8 @@ module.exports = {
   loadScanById,
   mergeOcsfFiles,
   buildPowerShellPreview,
-  generateStandaloneHtml
+  generateStandaloneHtml,
+  generateStandaloneExecutiveDocHtml,
+  generateStandaloneAiReportHtml,
+  aiManager
 };

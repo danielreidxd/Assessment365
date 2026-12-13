@@ -262,7 +262,7 @@
       if (catalog.engineFound) {
         statusLabel.textContent = `${catalog.collectors.length} collectors · ${catalog.rulesets.length} rulesets disponibles`;
       } else {
-        statusLabel.textContent = 'Modo visor (verifica la ruta de monkey365.psd1)';
+        statusLabel.textContent = 'Modo visor (motor local no detectado)';
       }
 
       syncPlatformUI();
@@ -395,7 +395,7 @@
     if (!studioState.catalog) return;
 
     if (studioState.instance === 'FullStack') {
-      select.innerHTML = `<option value="ALL_BENCHMARKS" data-label="Todos (Entra + CIS M365 v7.0 + CIS Azure v6.0)">Automático: Monkey Entra + CIS M365 v7.0 + CIS Azure v6.0 (todas las reglas)</option>`;
+      select.innerHTML = `<option value="ALL_BENCHMARKS" data-label="Todos (Rules 365 + CIS M365 v7.0 + CIS Azure v6.0)">Automático: Rules 365 + CIS M365 v7.0 + CIS Azure v6.0 (todas las reglas)</option>`;
       return;
     }
 
@@ -407,7 +407,12 @@
     });
 
     select.innerHTML = sorted
-      .map((r) => `<option value="${esc(r.fullPath)}" data-label="${esc(r.frameworkName)} v${esc(r.version)}">${esc(r.frameworkName)} v${esc(r.version)} (${r.ruleCount} reglas)</option>`)
+      .map((r) => {
+        const displayFw = r.frameworkName === 'Rules 365' || !r.version
+          ? r.frameworkName
+          : `${r.frameworkName} v${r.version}`;
+        return `<option value="${esc(r.fullPath)}" data-label="${esc(displayFw)}">${esc(displayFw)} (${r.ruleCount} reglas)</option>`;
+      })
       .join('');
   }
 
@@ -1008,7 +1013,7 @@
       return;
     }
     if (!file) {
-      alert('Selecciona un archivo .json generado por Monkey365.');
+      alert('Selecciona un archivo .json de resultados para importar.');
       return;
     }
 
@@ -1097,6 +1102,15 @@
       alert(`Error exportando HTML: ${err.message}`);
       btn.textContent = originalText;
     }
+  });
+
+  // Suprimir titulo en encabezados del navegador al imprimir o guardar como PDF
+  const originalDocTitle = document.title;
+  window.addEventListener('beforeprint', () => {
+    document.title = ' ';
+  });
+  window.addEventListener('afterprint', () => {
+    document.title = originalDocTitle;
   });
 
   // Inicializacion

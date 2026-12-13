@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo: Evaluación de Seguridad y Gobierno Microsoft 365 Copilot</title>
+  <style>
+    /* ==========================================================================
+   Monkey365 Studio — Tema sobrio
+   Fondo: degradado difuminado ambar / azul / negro con grano de pelicula
+   ========================================================================== */
+
+:root {
+  --accent: #c9a25a;
+  --accent-soft: rgba(201, 162, 90, 0.14);
+  --accent-line: rgba(201, 162, 90, 0.38);
+  --gold-bright: var(--accent); /* alias de compatibilidad */
+
+  --surface: rgba(8, 12, 20, 0.66);
+  --surface-strong: rgba(6, 9, 16, 0.82);
+  --surface-raised: rgba(255, 255, 255, 0.035);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  --text-main: #ece8e1;
+  --text-muted: #a7adb8;
+  --text-dim: #737b88;
+
+  --sev-critical: #b5544c;
+  --sev-high: #bf7a45;
+  --sev-medium: #b89a55;
+  --sev-low: #5f86a8;
+  --sev-info: #7d8590;
+  --st-pass: #5f937a;
+  --st-fail: #b5544c;
+  --st-manual: #a88a4e;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: #04070d;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.55;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; color: var(--text-muted); }
+
+/* --------------------------------------------------------------------------
+   Fondo
+   -------------------------------------------------------------------------- */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #04070d;
+}
+
+.bg-mesh {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 55% 42% at 22% 6%,  rgba(243, 176, 38, 0.95) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 34% at 62% 4%,  rgba(226, 132, 30, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 98% 6%,  rgba(92, 38, 18, 0.85) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 26% at 40% 30%, rgba(120, 150, 150, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 38% at 62% 48%, rgba(38, 140, 212, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 4% 48%,  rgba(18, 58, 150, 0.95) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 30% at 78% 78%, rgba(18, 70, 140, 0.55) 0%, transparent 72%),
+    radial-gradient(ellipse 80% 45% at 40% 100%, rgba(2, 3, 8, 1) 0%, transparent 75%),
+    linear-gradient(180deg, #2a2a2a 0%, #0c1a33 40%, #050a16 72%, #020308 100%);
+  filter: blur(36px) saturate(0.92);
+}
+
+.bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Estructura
+   -------------------------------------------------------------------------- */
+.app-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.glass-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.glass-card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   Barra superior
+   -------------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 22px;
+  flex-wrap: wrap;
+}
+
+.brand-block { display: flex; align-items: center; gap: 16px; }
+
+.brand-logo {
+  height: 42px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  padding-right: 16px;
+  border-right: 1px solid var(--line-strong);
+}
+
+.brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  display: grid;
+  place-items: center;
+}
+
+.brand-title { font-size: 1.02rem; font-weight: 600; letter-spacing: 0.01em; color: #f4f1ec; }
+.brand-subtitle { font-size: 0.76rem; color: var(--text-dim); }
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid transparent;
+}
+
+.nav-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+.nav-tab.active { color: #ffffff; }
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -2px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev-critical);
+  display: none;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------------------
+   Botones
+   -------------------------------------------------------------------------- */
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.btn-primary, .btn-gold {
+  background: #ece8e1;
+  color: #0b0f17;
+  border-color: #ece8e1;
+}
+.btn-primary:hover, .btn-gold:hover { background: #ffffff; border-color: #ffffff; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-main);
+  border-color: var(--line-strong);
+}
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+
+.btn-danger {
+  background: transparent;
+  color: #d39a94;
+  border-color: rgba(181, 84, 76, 0.45);
+}
+.btn-danger:hover { background: rgba(181, 84, 76, 0.12); }
+
+.btn-sm { padding: 5px 11px; font-size: 0.76rem; }
+.btn-block { width: 100%; padding: 11px; }
+
+/* --------------------------------------------------------------------------
+   Vistas
+   -------------------------------------------------------------------------- */
+.studio-view { display: none; animation: fadeIn 0.25s ease; }
+.studio-view.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* --------------------------------------------------------------------------
+   Asistente de Assessment
+   -------------------------------------------------------------------------- */
+.wizard-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) { .wizard-grid { grid-template-columns: 1fr; } }
+
+.wizard-steps-col { display: flex; flex-direction: column; gap: 16px; }
+
+.step-section { padding: 24px 26px; }
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.step-title-group { display: flex; align-items: flex-start; gap: 14px; }
+
+.step-number {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  padding-top: 3px;
+  min-width: 22px;
+}
+
+.step-title { font-size: 1rem; font-weight: 600; color: #f4f1ec; }
+.step-desc { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+
+.platform-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 1020px) { .platform-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .platform-cards { grid-template-columns: 1fr; } }
+
+.platform-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.platform-card:hover { border-color: var(--line-strong); }
+.platform-card.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.platform-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.platform-card.selected .platform-tag { color: var(--accent); }
+
+.platform-card h3 { font-size: 0.94rem; font-weight: 600; margin-bottom: 4px; }
+.platform-card p { font-size: 0.77rem; color: var(--text-muted); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.input, .select {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input::placeholder { color: var(--text-dim); }
+.input:focus, .select:focus { border-color: var(--accent-line); }
+.input.input-invalid, .select.input-invalid { border-color: var(--sev-critical); }
+.select option, .select optgroup { background: #0b0f17; color: var(--text-main); }
+
+.req-mark {
+  color: var(--accent);
+  font-size: 0.7rem;
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.validation-msg {
+  font-size: 0.75rem;
+  color: #d39a94;
+  margin-top: 4px;
+  display: none;
+}
+.validation-msg.visible { display: block; }
+
+.similarity-alert {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-line);
+  background: rgba(201, 162, 90, 0.11);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.similarity-alert.visible { display: flex; }
+
+.client-group-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.client-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.btn-lang-active {
+  border-color: var(--accent-line) !important;
+  background: var(--accent-soft) !important;
+  color: #f4f1ec !important;
+}
+
+.checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-pill input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+.auth-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.auth-pill {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.auth-pill strong { display: block; color: #f4f1ec; font-size: 0.83rem; font-weight: 600; }
+.auth-pill span { font-size: 0.73rem; color: var(--text-dim); }
+.auth-pill:hover { border-color: var(--line-strong); }
+.auth-pill.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.collector-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.service-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+.service-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.service-chip:hover { border-color: var(--line-strong); color: var(--text-main); }
+.service-chip.selected { border-color: var(--accent-line); color: #efe2c6; background: var(--accent-soft); }
+
+.collectors-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.collector-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.collector-item:hover { border-color: var(--line-strong); }
+.collector-item.checked { border-color: var(--accent-line); background: rgba(201, 162, 90, 0.06); }
+.collector-item input { margin-top: 3px; accent-color: var(--accent); }
+
+.collector-meta-title { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+.collector-meta-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+
+.summary-sticky {
+  position: sticky;
+  top: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summary-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.summary-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.summary-list dt { color: var(--text-dim); }
+.summary-list dd { color: var(--text-main); text-align: right; }
+
+.code-preview {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 0.73rem;
+  color: #b9c2cf;
+  max-height: 250px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   Consola
+   -------------------------------------------------------------------------- */
+.console-box {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  height: 460px;
+  overflow-y: auto;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.log-line { color: #aab2bd; }
+.log-line.err { color: #d39a94; }
+.log-line.warn { color: #cdb27a; }
+.log-line.studio { color: #e4ddd0; }
+
+.device-code-banner {
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.device-code-value {
+  font-family: Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 4px;
+  color: #f4f1ec;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Reporte interactivo (compartido con HTML exportado)
+   -------------------------------------------------------------------------- */
+.report-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.report-name { font-size: 1.35rem; font-weight: 600; color: #f6f3ee; margin-top: 4px; }
+
+.report-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+}
+
+.pill-badge.gold { color: #dcc596; border-color: var(--accent-line); }
+
+.score-block { text-align: right; }
+.score-value { font-size: 2.6rem; font-weight: 300; line-height: 1; color: #f6f3ee; margin-top: 4px; }
+.score-value small { font-size: 1rem; color: var(--text-dim); margin-left: 2px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi-card { padding: 18px 20px; cursor: pointer; }
+.kpi-label { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+.kpi-value { font-size: 1.9rem; font-weight: 300; margin-top: 8px; line-height: 1.1; color: #f6f3ee; }
+.kpi-sub { font-size: 0.73rem; color: var(--text-dim); margin-top: 6px; }
+.kpi-card .kpi-mark { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 980px) { .charts-row { grid-template-columns: 1fr; } }
+
+.chart-box { padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.chart-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #f4f1ec;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chart-title .hint { font-size: 0.7rem; font-weight: 400; color: var(--text-dim); }
+
+.donut-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+
+.donut-legend { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.legend-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-main); }
+.legend-item strong { color: var(--text-main); font-weight: 500; }
+
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+.service-bars { display: flex; flex-direction: column; gap: 6px; }
+
+.srv-bar-row {
+  display: grid;
+  grid-template-columns: 190px 1fr 80px;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.srv-bar-row:hover { background: rgba(255, 255, 255, 0.035); }
+
+.srv-bar-name { font-size: 0.8rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.srv-bar-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+}
+
+.srv-seg-fail   { background: var(--st-fail); height: 100%; }
+.srv-seg-manual { background: var(--st-manual); height: 100%; }
+.srv-seg-pass   { background: var(--st-pass); height: 100%; }
+
+.srv-bar-counts { font-size: 0.74rem; text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.report-subtabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.workload-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.workload-pill {
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 20, 0.52);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 7px 13px;
+  font-size: 0.79rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.workload-pill:hover {
+  border-color: var(--line-strong);
+  color: var(--text-main);
+}
+
+.workload-pill.active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: #f4f1ec;
+}
+
+.workload-count {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.workload-pill.active .workload-count {
+  color: var(--accent);
+}
+
+.chart-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.chart-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chart-mode-btn.active {
+  background: var(--accent-soft);
+  color: #f4f1ec;
+}
+
+.findings-list { display: flex; flex-direction: column; gap: 8px; }
+
+.finding-card {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+}
+
+.finding-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sev-medium);
+}
+
+.finding-card[data-sev="Critical"]::before { background: var(--sev-critical); }
+.finding-card[data-sev="High"]::before     { background: var(--sev-high); }
+.finding-card[data-sev="Medium"]::before   { background: var(--sev-medium); }
+.finding-card[data-sev="Low"]::before      { background: var(--sev-low); }
+.finding-card[data-status="pass"]::before  { background: var(--st-pass); }
+.finding-card[data-status="manual"]::before{ background: var(--st-manual); }
+
+.finding-summary {
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+.finding-summary:hover { background: rgba(255, 255, 255, 0.02); }
+
+.finding-title-wrap { display: flex; flex-direction: column; gap: 6px; }
+.finding-title { font-size: 0.9rem; font-weight: 500; color: #f4f1ec; }
+
+.finding-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.73rem;
+  color: var(--text-dim);
+}
+
+.meta-sep { color: rgba(255, 255, 255, 0.18); }
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--text-muted);
+  border-bottom: 1px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.finding-card.expanded .chevron { transform: rotate(-135deg); }
+
+.sev-badge, .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.sev-badge::before, .status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sev-Critical { color: #d08b84; }
+.sev-High     { color: #d19e76; }
+.sev-Medium   { color: #cdb683; }
+.sev-Low      { color: #8eaecb; }
+.sev-Info     { color: #9aa2ad; }
+
+.st-fail   { color: #d08b84; }
+.st-pass   { color: #8fbba6; }
+.st-manual { color: #c8ad7a; }
+
+.finding-details { display: none; padding: 4px 20px 20px; border-top: 1px solid var(--line); }
+.finding-card.expanded .finding-details { display: block; }
+
+.detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+@media (max-width: 860px) { .detail-columns { grid-template-columns: 1fr; } }
+
+.detail-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.detail-block h4 {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.detail-block p, .detail-block pre {
+  font-size: 0.82rem;
+  color: #d4d0c9;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.section-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 18px 0 8px;
+}
+
+.resources-table-wrap { overflow-x: auto; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+
+.data-table th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #d4d0c9; vertical-align: top; }
+.data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+.data-table .sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; word-break: break-all; }
+
+.ref-links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; }
+.ref-links a { font-size: 0.76rem; color: #c8b994; text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+.ref-links a:hover { color: #efe2c6; }
+
+.empty-state { padding: 36px; text-align: center; color: var(--text-muted); }
+
+.framework-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.framework-score { font-size: 1.6rem; font-weight: 300; color: #f6f3ee; }
+
+.service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+.json-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 8, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.json-modal-backdrop.open { display: flex; }
+
+.json-modal { width: min(760px, 100%); max-height: 85vh; display: flex; flex-direction: column; padding: 22px; background: var(--surface-strong); }
+
+.json-modal pre {
+  margin-top: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  overflow: auto;
+  font-family: Consolas, monospace;
+  font-size: 0.76rem;
+  color: #b9c2cf;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ==========================================================================
+   INFORME DIAGNOSTICO EJECUTIVO MULTIPAGINA (PORTADA + DIAGNOSTICO)
+   ========================================================================== */
+.exec-report-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.exec-toolbar {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.exec-document-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+}
+
+.exec-page {
+  width: min(880px, 100%);
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 6px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48);
+  padding: 58px 64px;
+}
+
+@media (max-width: 720px) {
+  .exec-page { padding: 32px 22px; }
+}
+
+/* Hoja 1: Portada exclusiva */
+.exec-cover-page {
+  min-height: 1020px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  page-break-after: always;
+  break-after: page;
+}
+
+.exec-cover-top {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.exec-compucad-logo {
+  height: 78px;
+  width: auto;
+  object-fit: contain;
+}
+
+.exec-cover-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  width: 100%;
+  padding: 40px 0;
+}
+
+.exec-avant-title {
+  font-family: 'ITC Avant Garde Pro MD', 'ITC Avant Garde Gothic Pro', 'ITC Avant Garde Gothic Std', 'ITC Avant Garde Gothic', 'Avant Garde', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 26pt;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #111827;
+  text-align: center;
+  max-width: 680px;
+}
+
+.exec-client-brand-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+}
+
+.exec-client-logo {
+  max-height: 115px;
+  max-width: 320px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.exec-client-name-fallback {
+  font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 18pt;
+  font-weight: 600;
+  color: #334155;
+  padding: 14px 32px;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  letter-spacing: 0.04em;
+}
+
+.exec-cover-footer {
+  font-size: 0.82rem;
+  color: #64748b;
+  padding-bottom: 8px;
+}
+
+/* Hoja 2+: Cuerpo del Diagnostico */
+.exec-body-page {
+  font-family: 'Segoe UI', Calibri, Inter, sans-serif;
+  line-height: 1.62;
+}
+
+.exec-print-frame {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.exec-print-frame > thead > tr > td,
+.exec-print-frame > tbody > tr > td,
+.exec-print-frame > tfoot > tr > td {
+  padding: 0;
+  border: none;
+}
+.exec-print-margin-top,
+.exec-print-margin-bottom {
+  height: 0;
+}
+
+.exec-h2 {
+  font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: #0f172a;
+  border-bottom: 2px solid #e27812;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+.exec-h3 {
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 22px 0 10px;
+}
+
+.exec-p {
+  font-size: 0.92rem;
+  color: #334155;
+  margin-bottom: 12px;
+  text-align: justify;
+}
+
+.exec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 18px;
+  font-size: 0.83rem;
+}
+
+.exec-table th {
+  background: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.exec-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  vertical-align: top;
+}
+
+.exec-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.exec-score-pill {
+  display: inline-block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.exec-status-label {
+  font-weight: 600;
+  color: #9a5b13;
+}
+
+.exec-risk-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exec-risk-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.exec-sev-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.exec-sev-critica { background: #fee2e2; color: #991b1b; }
+.exec-sev-alta    { background: #ffedd5; color: #9a3412; }
+.exec-sev-media   { background: #fef3c7; color: #92400e; }
+.exec-sev-baja    { background: #e0f2fe; color: #075985; }
+
+.exec-sources-table a {
+  color: #c2610c;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+.exec-sources-table a:hover { text-decoration: underline; }
+
+/* Indicador visual en modo edicion manual del consultor */
+.exec-editing [data-editable="1"] {
+  outline: 1px dashed #c9a25a;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.exec-editing [data-editable="1"]:focus {
+  outline: 2px solid #e27812;
+  background: #fffbeb;
+}
+
+@media print {
+  /* margin: 0 elimina automaticamente encabezados (fecha/hora/titulo) y pies de pagina (localhost:3650 / file://) del navegador */
+  @page {
+    size: letter;
+    margin: 0 !important;
+  }
+
+  .bg-stage,
+  .no-print,
+  .topbar,
+  .topbar-actions,
+  .exec-toolbar,
+  .exec-standalone-bar,
+  .filter-bar,
+  .workload-filter-strip,
+  .nav-tabs,
+  .report-subtabs,
+  #view-dashboard > .glass-panel,
+  .exec-cover-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-shell {
+    padding: 14mm 16mm !important;
+    max-width: 100% !important;
+  }
+
+  body.printing-exec-doc .app-shell,
+  body.exec-subtab-active .app-shell {
+    padding: 0 !important;
+  }
+
+  /* Al imprimir el Informe Ejecutivo, ocultar las tarjetas oscuras superiores del dashboard */
+  body.printing-exec-doc #view-dashboard > .glass-panel,
+  body.printing-exec-doc .report-hero,
+  body.printing-exec-doc .kpi-grid,
+  body.printing-exec-doc .charts-row,
+  body.exec-subtab-active #view-dashboard > .glass-panel,
+  body.exec-subtab-active .report-hero,
+  body.exec-subtab-active .kpi-grid,
+  body.exec-subtab-active .charts-row {
+    display: none !important;
+  }
+
+  .exec-document-canvas {
+    gap: 0 !important;
+    display: block !important;
+  }
+
+  .exec-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+
+  .exec-cover-page {
+    height: 98vh !important;
+    min-height: 98vh !important;
+    max-height: 98vh !important;
+    padding: 22mm 20mm !important;
+    box-sizing: border-box !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .exec-body-page {
+    padding: 0 18mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .exec-print-margin-top,
+  .exec-print-margin-bottom {
+    height: 16mm !important;
+  }
+
+  .exec-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .finding-details {
+    display: block !important;
+  }
+
+  body.printing-exec-doc #aiModuleShell .ai-no-print,
+  .ai-no-print {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   CONMUTADOR DE MODULO Y ESTILOS DEL MODULO ASSESSMENT DE IA (COPILOT)
+   ========================================================================== */
+.module-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(8, 12, 19, 0.72);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.module-switch-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+
+.module-switch-btn:hover {
+  color: var(--text-main);
+}
+
+.module-switch-btn.active {
+  background: rgba(201, 162, 90, 0.16);
+  color: #f6f3ee;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 90, 0.36);
+}
+
+.ai-studio-view {
+  display: none;
+}
+
+.ai-studio-view.active {
+  display: block;
+}
+
+.ai-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ai-folder-chip {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-folder-chip code {
+  font-size: 0.76rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ai-folder-chip span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ai-limit-banner {
+  background: rgba(201, 162, 90, 0.08);
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid rgba(201, 162, 90, 0.2);
+  border-right: 1px solid rgba(201, 162, 90, 0.2);
+  border-bottom: 1px solid rgba(201, 162, 90, 0.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 0.81rem;
+  color: #e7dfd1;
+}
+
+.ai-limit-banner strong {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.ai-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.ai-st-disponible {
+  background: rgba(95, 147, 122, 0.16);
+  color: #9ecbb5;
+  border-color: rgba(95, 147, 122, 0.35);
+}
+
+.ai-st-parcial {
+  background: rgba(184, 154, 85, 0.16);
+  color: #dfd09e;
+  border-color: rgba(184, 154, 85, 0.35);
+}
+
+.ai-st-no_accesible {
+  background: rgba(181, 84, 76, 0.16);
+  color: #e0a09b;
+  border-color: rgba(181, 84, 76, 0.35);
+}
+
+.ai-st-licencia_por_verificar {
+  background: rgba(95, 134, 168, 0.16);
+  color: #aac7e2;
+  border-color: rgba(95, 134, 168, 0.35);
+}
+
+.ai-st-sin_evidencia,
+.ai-st-no_aplica {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  border-color: var(--line);
+}
+
+.ai-block-card {
+  padding: 22px;
+  margin-bottom: 16px;
+}
+
+.ai-checklist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.ai-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.ai-checklist-item.checked {
+  border-color: rgba(95, 147, 122, 0.45);
+  background: rgba(95, 147, 122, 0.08);
+}
+
+.ai-finding-editor-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.textarea-input {
+  width: 100%;
+  background: rgba(7, 11, 18, 0.65);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.83rem;
+  padding: 9px 12px;
+  resize: vertical;
+  min-height: 62px;
+}
+
+.textarea-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+    body.exec-standalone-body { background: #e5e7eb; color: #111827; padding: 24px 12px; }
+    .exec-standalone-bar { max-width: 880px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 10px; }
+    @media print { body.exec-standalone-body { background: #ffffff; padding: 0; } .exec-standalone-bar { display: none !important; } }
+  </style>
+</head>
+<body class="exec-standalone-body printing-exec-doc">
+  <div class="exec-standalone-bar no-print">
+    <button type="button" class="btn btn-primary btn-sm" style="background:#111827;color:#ffffff;border-color:#111827;" onclick="var t=document.title;document.title=' ';window.print();setTimeout(function(){document.title=t;},600);">
+      Imprimir / Guardar como PDF
+    </button>
+  </div>
+  <div id="aiExecStandaloneMount">
+    
+  </div>
+  <script>
+    (function() {
+      const origTitle = document.title;
+      window.addEventListener('beforeprint', function() { document.title = ' '; });
+      window.addEventListener('afterprint', function() { document.title = origTitle; });
+    })();
+  </script>
+  
+    <script id="ai-exec-doc-data" type="application/json">{"id":"demo-ai-copilot-contoso","isDemo":true,"name":"Demo: Evaluación de Seguridad y Gobierno Microsoft 365 Copilot","clientId":"demo","clientName":"Contoso Corp Global","clientLogo":"","tenantName":"Contoso Corp Global","tenantId":"a4807c03-6119-4a9a-9da9-1e02458bd3ff","consultantName":"Práctica de Ciberseguridad e IA — Compucad","observationPeriod":"Últimos 30 días (13 nov 2026 – 13 dic 2026)","timezone":"America/Mexico_City (UTC-6)","includedServices":["Microsoft 365 Copilot","Microsoft Purview","SharePoint Online","Microsoft Entra ID","Agentes y Conectores"],"exclusions":"Sin ejecución de nuevos escaneos DSPM/DAG, sin elevación de privilegios y sin lectura de contenido de archivos ni prompts.","authorizedRepo":"Repositorio interno cifrado de auditoría Compucad (evidencias minimizadas)","connectionMode":"readonly_api","createdAt":"2026-12-13T10:30:00Z","updatedAt":"2026-12-13T10:30:00Z","accessChecks":{"m365Admin":"Verificado (Lectura)","purview":"Parcial (Lectura de políticas y auditoría; sin licencia DSPM completa)","entra":"Verificado (Global Reader / Security Reader)","sharepoint":"Verificado (Lectura de configuración; sin licencia SAM)"},"blocks":[{"blockId":"B1","evidenceId":"E1","folder":"01_Uso","title":"Uso y licenciamiento","domain":"Uso y licencias","whereToConsult":"Microsoft 365 admin center > Informes > Uso > Microsoft 365 Copilot (si está disponible).","steps":["Seleccionar periodo visible y registrar fecha.","Anotar licencias asignadas, usuarios activos, aplicaciones y tendencia disponibles.","Exportar reporte solo si el acceso y las reglas de tratamiento lo permiten; en otro caso, registrar agregados visibles."],"infoToCollect":"E1: resumen, periodo, métricas agregadas y limitaciones.","interpretationLimit":"No equiparar licencias asignadas con uso activo ni bajo uso con riesgo de seguridad.","status":"disponible","portalRoute":"Microsoft 365 admin center > Informes > Uso > Microsoft 365 Copilot","filterApplied":"Últimos 30 días (Solo lectura)","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"","consultantNotes":"Se registraron únicamente métricas agregadas por aplicación sin exportar identificadores personales.","autoSummary":[{"metric":"Microsoft 365 Copilot (SKU)","value":"45 compradas / 38 asignadas","source":"Graph GET /subscribedSkus"},{"metric":"Licencia base principal","value":"Microsoft 365 E3 (180 asignadas) + Business Standard (25 asignadas)","source":"Graph GET /subscribedSkus"},{"metric":"SharePoint Advanced Management","value":"No detectada en SKUs activos (licencia por verificar)","source":"Graph GET /subscribedSkus"},{"metric":"Usuarios con actividad agregada Copilot (30 días)","value":"31 usuarios activos (Teams: 28, Word: 19, Outlook: 22, Copilot Chat: 25)","source":"M365 Admin Center > Uso (agregado sin PII)"}],"attachments":[]},{"blockId":"B2","evidenceId":"E2","folder":"02_Auditoria","title":"Auditoría de Copilot","domain":"Auditoría","whereToConsult":"Microsoft Purview > Auditoría (si el rol ya permite consultas).","steps":["Revisar búsquedas/resultados existentes; si la búsqueda está permitida en el alcance, filtrar por CopilotInteraction y periodo.","Registrar operación, fecha, AppHost y totales; revisar AccessedResources, AISystemPlugin, XPIADetected, JailbreakDetected o DLP diferido solo si existen y sin extraer prompts.","Guardar filtros, conteos y registros minimizados; documentar retención, campos ausentes y restricciones."],"infoToCollect":"E2: captura de filtros, total y exportación permitida o resumen anonimizado.","interpretationLimit":"Una interacción, referencia a archivo o búsqueda web no prueba por sí misma fuga ni acceso indebido.","status":"parcial","portalRoute":"Microsoft Purview > Auditoría > CopilotInteraction","filterApplied":"RecordType=CopilotInteraction (Últimos 30 días (Solo lectura))","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"Retención estándar visible de 180 días. No se extrajo contenido de prompts ni respuestas.","consultantNotes":"Se verificó existencia de trazabilidad CopilotInteraction sin abrir recursos accedidos ni prompts.","autoSummary":[{"metric":"Ingesta de Auditoría Unificada","value":"Habilitada (verificada en solo lectura)","source":"Purview Audit Config"},{"metric":"Registros CopilotInteraction (ventana 30 días)","value":"1,420 interacciones agregadas (Teams, Outlook, Word, M365 Chat)","source":"Purview > Auditoría (conteo minimizado)"},{"metric":"Indicadores XPIADetected / JailbreakDetected","value":"0 eventos marcados con bandera XPIA o Jailbreak en búsquedas existentes","source":"Purview > Auditoría"}],"attachments":[]},{"blockId":"B3","evidenceId":"E3","folder":"03_DSPM","title":"DSPM for AI","domain":"DSPM for AI","whereToConsult":"Microsoft Purview > Data Security Posture Management for AI (si está disponible).","steps":["Consultar panel y evaluaciones ya generadas, sin iniciar análisis nuevos.","Registrar fecha, cobertura, indicadores, recomendaciones y licencias indicadas.","Separar recomendaciones del portal de hallazgos sustentados por evidencia."],"infoToCollect":"E3: paneles, fecha, alcance y recomendaciones visibles.","interpretationLimit":"No activar políticas ni evaluaciones que impliquen procesamiento adicional.","status":"licencia_por_verificar","portalRoute":"Microsoft Purview > DSPM for AI > Overview / Data assessments","filterApplied":"Evaluaciones preexistentes (sin iniciar escaneos nuevos)","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"El panel DSPM for AI muestra recomendaciones predeterminadas, pero no existen evaluaciones semanales previas configuradas ni se lanzaron análisis nuevos durante el assessment.","consultantNotes":"","autoSummary":[{"metric":"Evaluaciones previas en DSPM for AI","value":"0 evaluaciones históricas generadas (no se ejecutaron análisis nuevos)","source":"Portal Purview > DSPM for AI"},{"metric":"Políticas de captura de riesgo IA","value":"No configuradas; requiere validar prerrequisitos de licenciamiento Purview / E5 Compliance","source":"Portal Purview > DSPM for AI"}],"attachments":[]},{"blockId":"B4","evidenceId":"E4","folder":"04_SharePoint","title":"SharePoint y sobreexposición","domain":"SharePoint","whereToConsult":"SharePoint admin center > Administración avanzada / Data Access Governance, si está disponible.","steps":["Revisar reportes ya existentes, fecha de actualización y cobertura.","Anotar indicadores de enlaces amplios, sitios inactivos o sin propietario y audiencias excesivas cuando estén visibles.","Relacionar cada observación con un identificador de sitio minimizado y evidencia; contrastar con auditoría solo si existe."],"infoToCollect":"E4: reportes existentes, filtros, fecha y lista priorizada minimizada.","interpretationLimit":"Permisos amplios representan riesgo potencial, no exposición confirmada. No cambiar accesos.","status":"disponible","portalRoute":"SharePoint admin center > Políticas > Uso compartido / Data Access Governance","filterApplied":"Reportes existentes y postura global de compartición","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"","consultantNotes":"Los 6 sitios con grupo amplio contienen bibliotecas operativas indexables por Copilot para cualquier usuario interno con licencia.","autoSummary":[{"metric":"Nivel de uso compartido externo del tenant","value":"ExistingExternalUserSharingOnly (Invitados nuevos y existentes)","source":"Graph GET /admin/sharepoint/settings"},{"metric":"Sitios muestreados con audiencia amplia (\"Everyone except external users\")","value":"6 sitios identificados (SITE-01, SITE-04, SITE-07, SITE-09, SITE-12, SITE-15)","source":"SharePoint Admin > Sitios activos (IDs minimizados)"},{"metric":"Reportes Data Access Governance (DAG)","value":"Parcial — sin licencia SharePoint Advanced Management activa para reportes automáticos de sobreexposición","source":"SharePoint Admin Center"}],"attachments":[]},{"blockId":"B5","evidenceId":"E5","folder":"05_Purview","title":"Protección y cumplimiento","domain":"Purview","whereToConsult":"Microsoft Purview > Protección de la información / DLP / Retención.","steps":["Inventariar etiquetas y políticas visibles, estado, alcance y ubicaciones cubiertas.","Registrar si hay cifrado, publicación de etiquetas, DLP y retención, únicamente según la vista disponible.","Separar no configurado, no visible, no licenciado y sin evidencia."],"infoToCollect":"E5: inventario de controles, estado, cobertura y licencia por verificar.","interpretationLimit":"No publicar etiquetas, crear políticas ni abrir contenido confidencial.","status":"parcial","portalRoute":"Microsoft Purview > Information Protection / Data Loss Prevention / Data Lifecycle","filterApplied":"Inventario activo y en simulación","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"","consultantNotes":"","autoSummary":[{"metric":"Etiquetas de sensibilidad visibles","value":"4 etiquetas definidas (Público, Interno, Confidencial, Restringido); solo \"Restringido\" incluye cifrado","source":"Purview > Information Protection"},{"metric":"Políticas DLP activas","value":"2 políticas en modo activo (Exchange y SharePoint), 0 políticas con ubicación Microsoft 365 Copilot explícita","source":"Purview > Data Loss Prevention"},{"metric":"Políticas de retención específicas para interacciones IA","value":"No configuradas (opera retención general de buzón)","source":"Purview > Data Lifecycle Management"}],"attachments":[]},{"blockId":"B6","evidenceId":"E6","folder":"06_Identidad","title":"Identidad","domain":"Identidad","whereToConsult":"Microsoft Entra admin center > Protección > Acceso condicional; Identidad > Roles, según permisos.","steps":["Revisar directivas existentes, modo activo/report-only, grupos incluidos y exclusiones visibles.","Registrar cobertura MFA observable y roles privilegiados pertinentes sin listar datos personales innecesarios.","Identificar controles dependientes de licencia, por ejemplo capacidades P2, como pendientes de verificación."],"infoToCollect":"E6: inventario de políticas, exclusiones y matriz de cobertura.","interpretationLimit":"No modificar MFA, roles o directivas; una exclusión no demuestra vulnerabilidad sin contexto.","status":"disponible","portalRoute":"Microsoft Entra admin center > Acceso condicional / Métodos de autenticación / Roles","filterApplied":"Directivas existentes y métricas agregadas sin PII","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"","consultantNotes":"","autoSummary":[{"metric":"Directivas de Acceso Condicional","value":"5 activas, 2 en modo Report-only; 1 directiva MFA excluye grupo de servicio legado (3 cuentas)","source":"Graph GET /identity/conditionalAccess/policies"},{"metric":"Cobertura MFA agregada","value":"91.4% de usuarios registrados en MFA; 18.0% con método resistente a phishing","source":"Graph Auth Methods Registration (agregado sin PII)"},{"metric":"Roles privilegiados relevantes","value":"Global Admin: 4 cuentas · AI Administrator: 0 asignadas · Security Reader: 2 cuentas · Entra ID P2: Por verificar","source":"Graph GET /directoryRoles (solo conteos)"}],"attachments":[]},{"blockId":"B7","evidenceId":"E7","folder":"07_Agentes","title":"Agentes y conectores","domain":"Agentes y conectores","whereToConsult":"Microsoft 365 admin center > Agentes / Copilot > Conectores, según interfaz.","steps":["Registrar inventario, estado, origen, propietario y publicación cuando se muestre.","Revisar fuentes y permisos descritos en el panel sin abrir contenido asociado.","Anotar última sincronización de conectores y controles de búsqueda web si son visibles."],"infoToCollect":"E7: inventario y matriz de gobierno de agentes/conectores.","interpretationLimit":"La existencia de un agente o conector no constituye por sí sola una brecha.","status":"disponible","portalRoute":"Microsoft 365 admin center > Copilot / Agentes y Conectores","filterApplied":"Inventario visible de conectores Graph, agentes y apps OAuth","timezone":"America/Mexico_City","capturedAt":"2026-12-13T10:30:00Z","limitations":"","consultantNotes":"","autoSummary":[{"metric":"Microsoft Graph Connectors","value":"2 conectores registrados (ServiceNow Knowledge [Activo], Intranet FileShare [Deshabilitado])","source":"Graph GET /external/connections"},{"metric":"Agentes / Apps OAuth vinculadas a IA y Bots","value":"5 aplicaciones detectadas (2 agentes declarativos internos en Teams, 3 integraciones terceros con consentimiento de usuario)","source":"Graph GET /servicePrincipals"},{"metric":"Control de búsqueda web en Copilot","value":"Habilitado por política predeterminada; pendiente definir política formal de uso de búsqueda pública","source":"M365 Admin Center > Copilot Settings"}],"attachments":[]}],"controlsInventory":[{"control":"Licenciamiento Microsoft 365 Copilot","domain":"B1 · Uso","visibility":"Visible","configState":"Configurado (38/45 asignadas)","effectiveness":"Determinada en alcance","licenseNote":"Incluida"},{"control":"Auditoría Unificada (CopilotInteraction)","domain":"B2 · Auditoría","visibility":"Visible","configState":"Configurado","effectiveness":"Parcial (sin monitoreo proactivo de alertas)","licenseNote":"Audit Standard activo; Audit Premium por verificar"},{"control":"Purview DSPM for AI","domain":"B3 · DSPM","visibility":"Parcial","configState":"No configurado","effectiveness":"No determinada (sin evaluaciones previas)","licenseNote":"Verificar elegibilidad Purview / M365 E5 Compliance"},{"control":"Gobierno de sobreexposición SharePoint (DAG)","domain":"B4 · SharePoint","visibility":"Visible","configState":"Parcial (grupos amplios internos)","effectiveness":"No determinada","licenseNote":"Requiere SharePoint Advanced Management (SAM) para DAG completo"},{"control":"Etiquetas de sensibilidad con cifrado y DLP para Copilot","domain":"B5 · Purview","visibility":"Visible","configState":"Parcial (etiquetas activas; DLP no cubre ubicación Copilot)","effectiveness":"Parcial","licenseNote":"DLP para ubicación M365 Copilot requiere validar SKU E5 / complemento Purview"},{"control":"MFA y Acceso Condicional para usuarios de Copilot","domain":"B6 · Identidad","visibility":"Visible","configState":"Configurado con 1 exclusión y 2 políticas en Report-only","effectiveness":"Parcial (91.4% MFA)","licenseNote":"Entra ID P1 activo; protección basada en riesgo requiere Entra ID P2"},{"control":"Gobierno de Agentes, Graph Connectors y búsqueda web","domain":"B7 · Agentes","visibility":"Visible","configState":"Parcial (consentimiento OAuth de usuario habilitado)","effectiveness":"No determinada","licenseNote":"Incluido en administración M365 / Entra"}],"findings":[{"id":"H-01","domain":"SharePoint (B4)","observation":"Se identificaron 6 sitios activos de SharePoint (SITE-01 a SITE-15) con permisos asignados a audiencias internas amplias (\"Everyone except external users\"), cuyo contenido es indexable por usuarios con licencia de Microsoft 365 Copilot.","exactSource":"E4 / 04_SharePoint/evidencia_E4.json / sitios_audiencia_amplia","date":"2026-12-13","scope":"SharePoint Online (muestra de sitios activos)","certainty":"Verificado","riskClassification":"Riesgo potencial","impact":"Alto","probability":"Media","horizon":"Inmediato","recommendation":"Propuesta (sin ejecutar): Revisar propietarios de los 6 sitios priorizados para restringir membresía a grupos de negocio específicos antes de ampliar el despliegue de licencias Copilot.","licenseDependency":"Opcional: SharePoint Advanced Management para bloqueo Restricted Access Control (RAC).","approvalRequired":"Aprobación de propietarios de información y Administrador de SharePoint.","suggestedOwner":"Gobierno de Datos / Administración SharePoint"},{"id":"H-02","domain":"Purview (B5)","observation":"Existen 4 etiquetas de sensibilidad y 2 políticas DLP activas para Exchange y SharePoint, pero ninguna política DLP incluye la ubicación específica de Microsoft 365 Copilot para impedir procesamiento o resumen de elementos altamente confidenciales.","exactSource":"E5 / 05_Purview/evidencia_E5.json / dlp_copilot_location","date":"2026-12-13","scope":"Microsoft Purview DLP / Information Protection","certainty":"Verificado","riskClassification":"Exposición observada","impact":"Alto","probability":"Media","horizon":"Corto plazo","recommendation":"Propuesta (sin ejecutar): Extender etiquetas con cifrado a repositorios sensibles y diseñar regla DLP en modo simulación que excluya documentos etiquetados como \"Restringido\" del procesamiento en Copilot.","licenseDependency":"Verificar cobertura de licencia Microsoft Purview Suite / M365 E5 Compliance para ubicación DLP de Copilot.","approvalRequired":"Comité de Seguridad y Oficial de Cumplimiento.","suggestedOwner":"Seguridad de la Información / Purview Admin"},{"id":"H-03","domain":"DSPM for AI (B3)","observation":"El portal Microsoft Purview DSPM for AI no cuenta con evaluaciones semanales previamente configuradas para medir sobreexposición en sitios con actividad de IA; conforme al procedimiento, no se iniciaron análisis nuevos.","exactSource":"E3 / 03_DSPM/evidencia_E3.json / estado_panel","date":"2026-12-13","scope":"Microsoft Purview > DSPM for AI","certainty":"Sin evidencia","riskClassification":"Pendiente de evidencia","impact":"Medio","probability":"Por determinar","horizon":"Corto plazo","recommendation":"Propuesta (sin ejecutar): Validar elegibilidad de licenciamiento y solicitar autorización formal de cambio para habilitar las políticas base de visibilidad en DSPM for AI.","licenseDependency":"Licencia por verificar (Purview / prerrequisitos de auditoría y PAYG si aplica a IA de terceros).","approvalRequired":"Autorización formal de TI y Privacidad por procesamiento analítico.","suggestedOwner":"Arquitectura de Seguridad Cloud"},{"id":"H-04","domain":"Identidad (B6)","observation":"La cobertura agregada de MFA alcanza 91.4%, pero existen 2 políticas de Acceso Condicional en modo Report-only y no se utiliza el rol delegado específico \"AI Administrator\" (la administración recae en 4 Global Administrators).","exactSource":"E6 / 06_Identidad/evidencia_E6.json / conditional_access_y_roles","date":"2026-12-13","scope":"Microsoft Entra ID","certainty":"Verificado","riskClassification":"Exposición observada","impact":"Alto","probability":"Media","horizon":"Inmediato","recommendation":"Propuesta (sin ejecutar): Asegurar MFA obligatorio al 100% del grupo asignado a licencias Copilot, evaluar paso a activo de políticas en Report-only y delegar gestión operativa de Copilot al rol AI Administrator con menor privilegio.","licenseDependency":"Incluido en Entra ID P1 actual (políticas basadas en riesgo de sesión requieren Entra ID P2).","approvalRequired":"Administrador de Identidad / Control de Cambios.","suggestedOwner":"Identidad y Accesos (IAM)"},{"id":"H-05","domain":"Agentes y conectores (B7)","observation":"Se observaron 2 conectores de Microsoft Graph (1 activo hacia ServiceNow Knowledge) y 3 aplicaciones OAuth de terceros con consentimiento de usuario, además de búsqueda web pública habilitada por defecto para Copilot.","exactSource":"E7 / 07_Agentes/evidencia_E7.json / graph_connectors_y_agentes","date":"2026-12-13","scope":"Microsoft 365 Admin Center / Entra Enterprise Apps","certainty":"Verificado","riskClassification":"Riesgo potencial","impact":"Medio","probability":"Media","horizon":"Mediano plazo","recommendation":"Propuesta (sin ejecutar): Formalizar proceso de aprobación administrativa para publicación de agentes/plugins de Copilot, validar ACLs de origen en el conector ServiceNow y documentar política de búsqueda web.","licenseDependency":"No requiere licencia adicional.","approvalRequired":"Gobierno de TI y Seguridad.","suggestedOwner":"Administración Microsoft 365"}],"bitacora":[{"timestamp":"2026-12-13 10:18 UTC-6","block":"B1","portalFilter":"Graph GET /v1.0/subscribedSkus · Tenant actual","evidence":"E1 (01_Uso/evidencia_E1.json)","observation":"Lectura agregada exitosa: 45 licencias M365 Copilot totales, 38 asignadas. Sin PII."},{"timestamp":"2026-12-13 10:20 UTC-6","block":"B2","portalFilter":"Purview Audit · RecordType=CopilotInteraction (30 días)","evidence":"E2 (02_Auditoria/evidencia_E2.json)","observation":"Auditoría activa. Conteo agregado de 1,420 interacciones; 0 XPIA/Jailbreak. Prompts no consultados."},{"timestamp":"2026-12-13 10:22 UTC-6","block":"B3","portalFilter":"Microsoft Purview > DSPM for AI (solo vista existente)","evidence":"E3 (03_DSPM/evidencia_E3.json)","observation":"Sin evaluaciones previas generadas. Marcado \"Licencia por verificar / Sin evidencia\" sin lanzar análisis."},{"timestamp":"2026-12-13 10:24 UTC-6","block":"B4","portalFilter":"Graph GET /v1.0/admin/sharepoint/settings + muestra sitios","evidence":"E4 (04_SharePoint/evidencia_E4.json)","observation":"Compartición externa limitada a invitados; 6 sitios internos con grupo amplio minimizados como SITE-01..SITE-15."},{"timestamp":"2026-12-13 10:26 UTC-6","block":"B5","portalFilter":"Purview > Information Protection y DLP","evidence":"E5 (05_Purview/evidencia_E5.json)","observation":"4 etiquetas visibles (1 con cifrado); 2 políticas DLP activas sin ubicación M365 Copilot."},{"timestamp":"2026-12-13 10:28 UTC-6","block":"B6","portalFilter":"Graph GET /identity/conditionalAccess/policies y AuthMethods","evidence":"E6 (06_Identidad/evidencia_E6.json)","observation":"5 políticas CA activas, 2 report-only; 91.4% MFA agregado; 4 Global Admins, 0 AI Admins."},{"timestamp":"2026-12-13 10:30 UTC-6","block":"B7","portalFilter":"Graph GET /external/connections y /servicePrincipals","evidence":"E7 (07_Agentes/evidencia_E7.json)","observation":"2 Graph Connectors y 5 integraciones/agentes registrados. Sin apertura de contenido indexado."}],"closingChecklist":[{"id":"chk_1","label":"Solo se utilizaron accesos existentes y operaciones de lectura.","checked":true},{"id":"chk_2","label":"Cada captura contiene fecha, portal, filtros y periodo cuando corresponda.","checked":true},{"id":"chk_3","label":"No se incluyeron contraseñas, tokens, prompts ni contenido sensible innecesario.","checked":true},{"id":"chk_4","label":"Los archivos originales se conservaron solo en ubicación autorizada.","checked":true},{"id":"chk_5","label":"Cada conclusión está respaldada por evidencia o marcada como pendiente.","checked":true},{"id":"chk_6","label":"No se realizaron cambios en producción.","checked":true},{"id":"chk_7","label":"El informe diferencia recomendaciones de acciones ejecutadas.","checked":true}]}</script>
+    <script>/**
+ * CompucadAiReportEngine — Generador del Entregable Final (09_Informe)
+ * Seguridad y Gobierno de Microsoft 365 Copilot (Procedimiento de Solo Lectura v1.0)
+ * Incluye Portada Compucad + Resumen Ejecutivo + Matriz E1-E7 + Controles/Licencias +
+ * Matriz de Hallazgos con Grado de Certeza + Plan Priorizado + Checklist + Bitacora Anexo A.
+ */
+(function (global) {
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const STATUS_LABELS = {
+    disponible: 'Disponible',
+    parcial: 'Parcial',
+    no_accesible: 'No accesible con rol actual',
+    licencia_por_verificar: 'No disponible / licencia por verificar',
+    sin_evidencia: 'Sin evidencia',
+    no_aplica: 'No aplica'
+  };
+
+  const DEFAULT_REFERENCES = [
+    {
+      title: 'Seguridad y gobierno fundacional de Microsoft 365 Copilot',
+      url: 'https://learn.microsoft.com/en-us/microsoft-365/copilot/secure-govern-copilot-foundational-deployment-guidance'
+    },
+    {
+      title: 'Auditoría de interacciones de Microsoft 365 Copilot en Microsoft Purview',
+      url: 'https://learn.microsoft.com/en-us/purview/audit-copilot'
+    },
+    {
+      title: 'Microsoft Purview Data Security Posture Management (DSPM) for AI',
+      url: 'https://learn.microsoft.com/en-us/purview/ai-m365-copilot'
+    },
+    {
+      title: 'SharePoint Advanced Management y gobierno de acceso a datos (DAG)',
+      url: 'https://learn.microsoft.com/en-us/sharepoint/advanced-management'
+    },
+    {
+      title: 'Informe de uso de Microsoft 365 Copilot en Microsoft 365 Admin Center',
+      url: 'https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/microsoft-365-copilot-usage'
+    },
+    {
+      title: 'Modelo de responsabilidad compartida de Microsoft para IA',
+      url: 'https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility-ai'
+    }
+  ];
+
+  function badgeClassForCertainty(cert) {
+    const c = String(cert || '').toLowerCase();
+    if (c.includes('verificado')) return 'exec-sev-baja';
+    if (c.includes('declarado') || c.includes('inferido')) return 'exec-sev-media';
+    if (c.includes('contradicho')) return 'exec-sev-critica';
+    return 'exec-sev-alta';
+  }
+
+  function badgeClassForHorizon(h) {
+    const val = String(h || '').toLowerCase();
+    if (val.includes('inmediato')) return 'exec-sev-critica';
+    if (val.includes('corto')) return 'exec-sev-alta';
+    return 'exec-sev-baja';
+  }
+
+  function buildExecutiveNarrative(data) {
+    const blocks = data.blocks || [];
+    const findings = data.findings || [];
+    const dispCount = blocks.filter((b) => b.status === 'disponible').length;
+    const partCount = blocks.filter((b) => b.status === 'parcial').length;
+    const blockedCount = blocks.filter((b) => b.status === 'no_accesible' || b.status === 'licencia_por_verificar' || b.status === 'sin_evidencia').length;
+
+    const verifiedFindings = findings.filter((f) => f.certainty === 'Verificado');
+    const pendingFindings = findings.filter((f) => f.certainty === 'Sin evidencia' || f.riskClassification === 'Pendiente de evidencia');
+
+    const clientDisplay = data.clientName && data.clientName !== 'Ejemplos / Demostración'
+      ? data.clientName
+      : data.tenantName || 'la organización evaluada';
+
+    const p1 =
+      `Se llevó a cabo la evaluación documental y técnica del estado observable de seguridad y gobierno de Microsoft 365 Copilot para ${clientDisplay} ` +
+      `(tenant ${data.tenantName || 'N/A'}), correspondiente al periodo "${data.observationPeriod || 'observado'}" bajo un procedimiento estricto de solo lectura. ` +
+      `Conforme a los límites metodológicos establecidos, todas las verificaciones se ejecutaron utilizando exclusivamente accesos nominativos existentes, sin realizar modificaciones en producción, sin solicitar elevación de privilegios, sin activar análisis nuevos y sin extraer contenido de prompts ni datos personales sensibles.`;
+
+    const p2 =
+      `En términos de cobertura sobre los 7 bloques estándar (evidencias E1 a E7), se obtuvo visibilidad completa en ${dispCount} bloque(s), cobertura parcial en ${partCount} bloque(s) y ${blockedCount} bloque(s) quedaron clasificados con restricción de acceso, validación de licenciamiento pendiente o sin evidencia histórica previa. ` +
+      `Del análisis consolidado se documentaron ${findings.length} observaciones (${verifiedFindings.length} sustentadas con grado de certeza Verificado y ${pendingFindings.length} sujetas a confirmación documental o de licenciamiento posterior), diferenciando de forma explícita entre riesgo potencial de sobreexposición, exposición observada y controles pendientes.`;
+
+    return { clientDisplay, p1, p2, dispCount, partCount, blockedCount };
+  }
+
+  function renderAiExecutiveDocument(container, data, options = {}) {
+    if (!container || !data) return;
+
+    const syn = buildExecutiveNarrative(data);
+    const compucadLogoSrc = options.compucadLogoLightSrc || '/compucad-logo-light.png';
+    const clientLogoSrc = data.clientLogo || '';
+    const canUploadLogo = typeof options.onUploadClientLogo === 'function' && !options.standalone;
+    const refs = Array.isArray(options.references) && options.references.length ? options.references : DEFAULT_REFERENCES;
+
+    const horizonOrder = { 'Inmediato': 1, 'Corto plazo': 2, 'Mediano plazo': 3 };
+    const sortedPlan = [...(data.findings || [])].sort(
+      (a, b) => (horizonOrder[a.horizon] || 9) - (horizonOrder[b.horizon] || 9)
+    );
+
+    const checklistDoneCount = (data.closingChecklist || []).filter((c) => c.checked).length;
+    const checklistTotal = (data.closingChecklist || []).length || 7;
+
+    container.innerHTML = `
+      <div class="exec-report-wrapper">
+        ${!options.standaloneDocOnly ? `
+        <div class="glass-panel exec-toolbar no-print ai-no-print">
+          <div>
+            <div class="eyebrow">Carpeta 09_Informe · Entregable estandarizado</div>
+            <span style="font-size:0.83rem;color:var(--text-muted);">
+              Checklist de cierre: <strong>${checklistDoneCount}/${checklistTotal}</strong> puntos verificados.
+            </span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${canUploadLogo ? `
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                <span>${clientLogoSrc ? 'Cambiar logo cliente' : 'Subir logo cliente'}</span>
+                <input type="file" accept="image/*" style="display:none;" data-role="ai-client-logo-file" />
+              </label>
+            ` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-role="ai-toggle-edit">Editar textos</button>
+            ${typeof options.onExportHtml === 'function' ? `
+              <button type="button" class="btn btn-ghost btn-sm" data-role="ai-export-html">Descargar Informe HTML</button>
+            ` : ''}
+            <button type="button" class="btn btn-primary btn-sm" data-role="ai-print-pdf">Imprimir / Guardar PDF</button>
+          </div>
+        </div>
+        ` : ''}
+
+        <div class="exec-document-canvas" data-role="ai-editable-root">
+          <!-- ================================================================
+               HOJA 1: PORTADA EXCLUSIVA (SIN ENCABEZADOS NI PIES DE PAGINA)
+               ================================================================ -->
+          <section class="exec-page exec-cover-page">
+            <div class="exec-cover-top">
+              <img src="${esc(compucadLogoSrc)}" alt="Compucad" class="exec-compucad-logo" />
+            </div>
+
+            <div class="exec-cover-center">
+              <h1 class="exec-avant-title" data-editable="1">Assessment de Seguridad y Gobierno Microsoft 365 Copilot</h1>
+
+              <div class="exec-client-brand-box">
+                ${clientLogoSrc
+                  ? `<img src="${esc(clientLogoSrc)}" alt="${esc(syn.clientDisplay)}" class="exec-client-logo" />`
+                  : `<div class="exec-client-name-fallback" data-editable="1">${esc(syn.clientDisplay)}</div>`
+                }
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               HOJA 2+: DIAGNOSTICO DE GOBIERNO E IA (MARGENES LIMPIOS POR HOJA)
+               ================================================================ -->
+          <section class="exec-page exec-body-page">
+            <table class="exec-print-frame">
+              <thead><tr><td><div class="exec-print-margin-top"></div></td></tr></thead>
+              <tbody><tr><td class="exec-print-body-cell">
+
+                <!-- 1. RESUMEN EJECUTIVO -->
+                <h2 class="exec-h2" data-editable="1">1. Resumen Ejecutivo y Límites Operativos</h2>
+                <p class="exec-p" data-editable="1">${esc(syn.p1)}</p>
+                <p class="exec-p" data-editable="1">${esc(syn.p2)}</p>
+
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:28%;">Parámetro de Control</th>
+                      <th style="width:72%;">Detalle Registrado en Expediente (00_Control)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Organización / Tenant</strong></td>
+                      <td data-editable="1">${esc(syn.clientDisplay)} (${esc(data.tenantId || 'N/A')})</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Consultor y Periodo</strong></td>
+                      <td data-editable="1">${esc(data.consultantName || 'N/A')} · Periodo: ${esc(data.observationPeriod || 'N/A')} · Zona: ${esc(data.timezone || 'Local')}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Servicios en Alcance</strong></td>
+                      <td data-editable="1">${esc((data.includedServices || []).join(', '))}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Exclusiones y Límites</strong></td>
+                      <td data-editable="1">${esc(data.exclusions || 'Operación estricta de solo lectura sin cambios en producción.')}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Cobertura de Evidencias (E1–E7)</strong></td>
+                      <td data-editable="1">${syn.dispCount} Disponibles · ${syn.partCount} Parciales · ${syn.blockedCount} Con restricción de rol, licencia por verificar o sin evidencia previa</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- 2. MATRIZ DE EVIDENCIAS E1 A E7 -->
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">2. Matriz de Evidencias E1 a E7 (Bloques B1 a B7)</h2>
+                <p class="exec-p" data-editable="1">
+                  Resumen del estado de recopilación documental y técnica en modo de solo lectura. Cuando una consulta presentó restricción de permisos (403), ausencia de reporte histórico o licencia pendiente de confirmar, se consignó explícitamente sin inferir ausencia de control.
+                </p>
+
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:9%;">Código</th>
+                      <th style="width:18%;">Bloque / Carpeta</th>
+                      <th style="width:18%;">Estado</th>
+                      <th style="width:55%;">Indicadores Observados y Limitaciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(data.blocks || []).map((b) => {
+                      const metricsText = (b.autoSummary || []).map((m) => `${m.metric}: ${m.value}`).join(' · ');
+                      const combined = [metricsText, b.limitations ? `Límite/Nota: ${b.limitations}` : '', b.consultantNotes || '']
+                        .filter(Boolean)
+                        .join(' | ');
+                      return `
+                        <tr>
+                          <td><strong>${esc(b.evidenceId)}</strong></td>
+                          <td data-editable="1"><strong>${esc(b.blockId)}. ${esc(b.title)}</strong><br/><span style="font-size:0.74rem;color:#64748b;">${esc(b.folder)}</span></td>
+                          <td data-editable="1"><strong>${esc(STATUS_LABELS[b.status] || b.status)}</strong></td>
+                          <td data-editable="1">${esc(combined || 'Sin datos registrados.')}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+
+                <!-- 3. INVENTARIO DE CONTROLES Y LICENCIAS -->
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">3. Inventario de Controles y Licencias Observables</h2>
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:26%;">Control / Capacidad</th>
+                      <th style="width:16%;">Visibilidad</th>
+                      <th style="width:22%;">Estado Configurado</th>
+                      <th style="width:16%;">Efectividad</th>
+                      <th style="width:20%;">Licencia / Capacidad Adicional</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(data.controlsInventory || []).map((c) => `
+                      <tr>
+                        <td><strong data-editable="1">${esc(c.control)}</strong></td>
+                        <td data-editable="1">${esc(c.visibility)}</td>
+                        <td data-editable="1">${esc(c.configState)}</td>
+                        <td data-editable="1">${esc(c.effectiveness)}</td>
+                        <td data-editable="1">${esc(c.licenseNote)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <!-- 4. MATRIZ DE HALLAZGOS CON FUENTE EXACTA Y GRADO DE CERTEZA -->
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">4. Matriz de Hallazgos y Grado de Certeza</h2>
+                <p class="exec-p" data-editable="1">
+                  Cada observación distingue entre hechos verificados, declaraciones, inferencias o dominios sin evidencia, evitando asignar severidad crítica automática y separando riesgos potenciales de exposiciones observadas.
+                </p>
+
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:7%;">ID</th>
+                      <th style="width:15%;">Dominio</th>
+                      <th style="width:36%;">Observación Objetiva</th>
+                      <th style="width:18%;">Certeza y Tipo</th>
+                      <th style="width:14%;">Fuente Exacta</th>
+                      <th style="width:10%;">Impacto / Prob.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(data.findings || []).length ? (data.findings || []).map((f) => `
+                      <tr>
+                        <td><strong data-editable="1">${esc(f.id)}</strong></td>
+                        <td data-editable="1">${esc(f.domain)}</td>
+                        <td data-editable="1">${esc(f.observation)}</td>
+                        <td>
+                          <span class="exec-sev-tag ${badgeClassForCertainty(f.certainty)}" data-editable="1">${esc(f.certainty)}</span>
+                          <div style="font-size:0.75rem;color:#475569;margin-top:4px;" data-editable="1">${esc(f.riskClassification)}</div>
+                        </td>
+                        <td style="font-size:0.76rem;" data-editable="1">${esc(f.exactSource)}</td>
+                        <td style="font-size:0.76rem;" data-editable="1">${esc(f.impact)} / ${esc(f.probability)}</td>
+                      </tr>
+                    `).join('') : `
+                      <tr><td colspan="6" style="text-align:center;">No se registraron observaciones en este expediente.</td></tr>
+                    `}
+                  </tbody>
+                </table>
+
+                <!-- 5. PLAN PRIORIZADO DE RECOMENDACIONES (SIN EJECUTAR) -->
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">5. Plan Priorizado de Recomendaciones (Propuestas No Ejecutadas)</h2>
+                <p class="exec-p" data-editable="1">
+                  Las siguientes actividades constituyen propuestas técnicas de mitigación y gobierno organizadas por horizonte de adopción. Ninguna acción fue ejecutada en producción durante el assessment; su implementación futura requiere validación de licenciamiento y aprobación formal de cambios.
+                </p>
+
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:7%;">ID</th>
+                      <th style="width:13%;">Horizonte</th>
+                      <th style="width:38%;">Recomendación Propuesta</th>
+                      <th style="width:26%;">Dependencia de Licencia y Aprobación</th>
+                      <th style="width:16%;">Responsable Sugerido</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${sortedPlan.map((f) => `
+                      <tr>
+                        <td><strong data-editable="1">${esc(f.id)}</strong></td>
+                        <td><span class="exec-sev-tag ${badgeClassForHorizon(f.horizon)}" data-editable="1">${esc(f.horizon)}</span></td>
+                        <td data-editable="1">${esc(f.recommendation)}</td>
+                        <td data-editable="1">
+                          <strong>Licencia:</strong> ${esc(f.licenseDependency || 'Por verificar')}<br/>
+                          <strong>Aprobación:</strong> ${esc(f.approvalRequired || 'Control de cambios')}
+                        </td>
+                        <td data-editable="1">${esc(f.suggestedOwner || 'TI / Seguridad')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <!-- 6. CHECKLIST DE CIERRE (SECCION 7) -->
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">6. Constancia de Checklist de Cierre</h2>
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:16%;">Estado</th>
+                      <th style="width:84%;">Control de Calidad del Procedimiento de Solo Lectura</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(data.closingChecklist || []).map((chk) => `
+                      <tr>
+                        <td><strong>${chk.checked ? 'Verificado' : 'Pendiente'}</strong></td>
+                        <td data-editable="1">${esc(chk.label)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <!-- 7. ANEXO A: BITACORA Y ANEXO C: REFERENCIAS OFICIALES -->
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">Anexo A. Bitácora de Recopilación</h2>
+                <table class="exec-table">
+                  <thead>
+                    <tr>
+                      <th style="width:19%;">Fecha / Zona</th>
+                      <th style="width:10%;">Bloque</th>
+                      <th style="width:27%;">Portal y Filtro</th>
+                      <th style="width:18%;">Evidencia</th>
+                      <th style="width:26%;">Observación / Límite</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(data.bitacora || []).map((row) => `
+                      <tr>
+                        <td data-editable="1">${esc(row.timestamp)}</td>
+                        <td><strong>${esc(row.block)}</strong></td>
+                        <td data-editable="1">${esc(row.portalFilter)}</td>
+                        <td style="font-size:0.75rem;" data-editable="1">${esc(row.evidence)}</td>
+                        <td data-editable="1">${esc(row.observation)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">Anexo C. Referencias Oficiales Consultadas</h2>
+                <table class="exec-table exec-sources-table">
+                  <tbody>
+                    ${refs.map((r) => `
+                      <tr>
+                        <td style="width:36%;"><strong>${esc(r.title)}</strong></td>
+                        <td><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+                <p class="exec-p" style="font-size:0.78rem;color:#64748b;margin-top:8px;" data-editable="1">
+                  Nota metodológica: rutas, licencias y campos de portales Microsoft 365 pueden cambiar según el anillo de actualización del tenant. Confirmar disponibilidad vigente antes de ejecutar cambios futuros en producción.
+                </p>
+
+              </td></tr></tbody>
+              <tfoot><tr><td><div class="exec-print-margin-bottom"></div></td></tr></tfoot>
+            </table>
+          </section>
+        </div>
+      </div>
+    `;
+
+    // Eventos de edicion, carga de logo, impresion PDF limpia y exportacion HTML
+    const docRoot = container.querySelector('[data-role="ai-editable-root"]');
+    const editBtn = container.querySelector('[data-role="ai-toggle-edit"]');
+    let editing = false;
+
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        editing = !editing;
+        docRoot.classList.toggle('exec-editing', editing);
+        docRoot.querySelectorAll('[data-editable="1"]').forEach((el) => {
+          el.contentEditable = editing ? 'true' : 'false';
+        });
+        editBtn.textContent = editing ? 'Finalizar edición' : 'Editar textos';
+        editBtn.classList.toggle('btn-lang-active', editing);
+      });
+    }
+
+    const printBtn = container.querySelector('[data-role="ai-print-pdf"]');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => {
+        const prevTitle = document.title;
+        document.title = ' ';
+        document.body.classList.add('printing-exec-doc');
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('printing-exec-doc');
+          document.title = prevTitle;
+        }, 600);
+      });
+    }
+
+    const logoInp = container.querySelector('[data-role="ai-client-logo-file"]');
+    if (logoInp && canUploadLogo) {
+      logoInp.addEventListener('change', () => {
+        const file = logoInp.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => options.onUploadClientLogo(String(r.result || ''));
+        r.readAsDataURL(file);
+      });
+    }
+
+    const exportHtmlBtn = container.querySelector('[data-role="ai-export-html"]');
+    if (exportHtmlBtn && typeof options.onExportHtml === 'function') {
+      exportHtmlBtn.addEventListener('click', () => {
+        options.onExportHtml(docRoot.innerHTML);
+      });
+    }
+  }
+
+  global.CompucadAiReportEngine = {
+    renderAiExecutiveDocument
+  };
+})(window);
+</script>
+    <script>
+      (function() {
+        const rep = JSON.parse(document.getElementById('ai-exec-doc-data').textContent);
+        window.CompucadAiReportEngine.renderAiExecutiveDocument(
+          document.getElementById('aiExecStandaloneMount'),
+          rep,
+          { standalone: true, standaloneDocOnly: true, compucadLogoLightSrc: "data:image/png;base64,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" }
+        );
+      })();
+    </script>
+  
+</body>
+</html>

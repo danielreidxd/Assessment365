@@ -1127,6 +1127,22 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
   line-height: 1.62;
 }
 
+.exec-print-frame {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.exec-print-frame > thead > tr > td,
+.exec-print-frame > tbody > tr > td,
+.exec-print-frame > tfoot > tr > td {
+  padding: 0;
+  border: none;
+}
+.exec-print-margin-top,
+.exec-print-margin-bottom {
+  height: 0;
+}
+
 .exec-h2 {
   font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
   font-size: 1.38rem;
@@ -1236,38 +1252,101 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
 }
 
 @media print {
-  @page { size: letter; margin: 14mm; }
-  .bg-stage, .no-print, .topbar, .topbar-actions, .filter-bar, .workload-filter-strip, .nav-tabs, .report-subtabs {
+  /* margin: 0 elimina automaticamente encabezados (fecha/hora/titulo) y pies de pagina (localhost:3650 / file://) del navegador */
+  @page {
+    size: letter;
+    margin: 0 !important;
+  }
+
+  .bg-stage,
+  .no-print,
+  .topbar,
+  .topbar-actions,
+  .exec-toolbar,
+  .exec-standalone-bar,
+  .filter-bar,
+  .workload-filter-strip,
+  .nav-tabs,
+  .report-subtabs,
+  #view-dashboard > .glass-panel,
+  .exec-cover-footer {
     display: none !important;
   }
-  body { background: #ffffff !important; color: #111827 !important; }
-  .app-shell { padding: 0 !important; max-width: 100% !important; }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-shell {
+    padding: 14mm 16mm !important;
+    max-width: 100% !important;
+  }
+
+  body.printing-exec-doc .app-shell,
+  body.exec-subtab-active .app-shell {
+    padding: 0 !important;
+  }
 
   /* Al imprimir el Informe Ejecutivo, ocultar las tarjetas oscuras superiores del dashboard */
   body.printing-exec-doc #view-dashboard > .glass-panel,
   body.printing-exec-doc .report-hero,
   body.printing-exec-doc .kpi-grid,
-  body.printing-exec-doc .charts-row {
+  body.printing-exec-doc .charts-row,
+  body.exec-subtab-active #view-dashboard > .glass-panel,
+  body.exec-subtab-active .report-hero,
+  body.exec-subtab-active .kpi-grid,
+  body.exec-subtab-active .charts-row {
     display: none !important;
   }
 
-  .exec-document-canvas { gap: 0 !important; }
+  .exec-document-canvas {
+    gap: 0 !important;
+    display: block !important;
+  }
+
   .exec-page {
     width: 100% !important;
+    max-width: 100% !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    padding: 8mm 6mm !important;
+    margin: 0 !important;
   }
+
   .exec-cover-page {
-    min-height: 245mm !important;
+    height: 98vh !important;
+    min-height: 98vh !important;
+    max-height: 98vh !important;
+    padding: 22mm 20mm !important;
+    box-sizing: border-box !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
     page-break-after: always !important;
     break-after: page !important;
   }
+
+  .exec-body-page {
+    padding: 0 18mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .exec-print-margin-top,
+  .exec-print-margin-bottom {
+    height: 16mm !important;
+  }
+
   .exec-table tr {
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  .finding-details { display: block !important; }
+
+  .finding-details {
+    display: block !important;
+  }
 }
 </style>
 </head>
@@ -1288,7 +1367,7 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+        <button type="button" class="btn btn-primary btn-sm" onclick="var t=document.title;document.title=' ';window.print();setTimeout(function(){document.title=t;},600);">
           Imprimir / Guardar PDF
         </button>
       </div>
@@ -1309,6 +1388,13 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function cleanVisualFramework(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/monkey\s*365(\s+for\s+entra\s+id)?(\s+v[0-9.]+)?/gi, 'Rules 365')
+      .replace(/monkey\s+entra(\s+v[0-9.]+)?/gi, 'Rules 365');
   }
 
   // Catalogo experto de patrones de riesgo (agrupa hallazgos tecnicos afines en brechas de negocio)
@@ -1631,11 +1717,13 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
         ? 'Adicionalmente, se detectó operación bajo un esquema de sincronización de identidad híbrida (Entra Connect), lo que exige resguardar tanto los privilegios en la nube como la superficie de identidad local.'
         : 'Se recomienda alinear las políticas de identidad, acceso a datos y protección contra amenazas al alcance máximo del licenciamiento contratado.');
 
+    const cleanFrameworkSummary = cleanVisualFramework(report.frameworkSummary);
+
     const panoramaP2 =
-      `La evaluación toma como referencia los controles de seguridad de ${report.frameworkSummary || 'CIS Benchmark'} en alineación con Microsoft Secure Score, la métrica de referencia que mide la postura de seguridad en la nube, permite compararse frente a organizaciones similares e identifica brechas prioritarias de mitigación.`;
+      `La evaluación toma como referencia los controles de seguridad de ${cleanFrameworkSummary || 'Rules 365 y CIS Benchmark'} en alineación con Microsoft Secure Score, la métrica de referencia que mide la postura de seguridad en la nube, permite compararse frente a organizaciones similares e identifica brechas prioritarias de mitigación.`;
 
     const scoreInterpretation =
-      `Índice de controles preventivos y de detección cumplidos durante la auditoría (${passed.length} controles aprobados de ${totalEval} evaluados), alineado a la metodología de Microsoft Secure Score y ${report.frameworkSummary || 'CIS'}. Un mayor porcentaje refleja menor superficie de exposición. ` +
+      `Índice de controles preventivos y de detección cumplidos durante la auditoría (${passed.length} controles aprobados de ${totalEval} evaluados), alineado a la metodología de Microsoft Secure Score y ${cleanFrameworkSummary || 'Rules 365 / CIS'}. Un mayor porcentaje refleja menor superficie de exposición. ` +
       (domainParts.length ? `El desglose actual por dominio muestra: ${domainParts.join(', ')}.` : '');
 
     const statusInterpretation =
@@ -1685,12 +1773,10 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
 
   function renderExecutiveDocument(container, report, options = {}) {
     const syn = buildExecutiveSynthesis(report);
+    const cleanFrameworkSummary = cleanVisualFramework(report.frameworkSummary);
     const compucadLogoSrc = options.compucadLogoLightSrc || '/compucad-logo-light.png';
     const clientLogoSrc = report.clientLogo || '';
     const canUploadClientLogo = typeof options.onUploadClientLogo === 'function' && !options.standalone;
-    const formattedDate = report.createdAt
-      ? new Date(report.createdAt).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
-      : '';
 
     container.innerHTML = `
       <div class="exec-report-wrapper">
@@ -1735,16 +1821,15 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
                 }
               </div>
             </div>
-
-            <div class="exec-cover-footer">
-              <span data-editable="1">${esc(report.name)} · ${esc(formattedDate)}</span>
-            </div>
           </section>
 
           <!-- ================================================================
                HOJA 2+: DIAGNOSTICO EJECUTIVO
                ================================================================ -->
           <section class="exec-page exec-body-page">
+            <table class="exec-print-frame">
+              <thead><tr><td><div class="exec-print-margin-top"></div></td></tr></thead>
+              <tbody><tr><td class="exec-print-body-cell">
             <h2 class="exec-h2" data-editable="1">Panorama Actual</h2>
             <p class="exec-p" data-editable="1">${esc(syn.panoramaP1)}</p>
             <p class="exec-p" data-editable="1">${esc(syn.panoramaP2)}</p>
@@ -1846,13 +1931,16 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>${esc(report.frameworkSummary || 'CIS Benchmarks')}</strong></td>
+                  <td><strong>${esc(cleanFrameworkSummary || 'Rules 365 / CIS Benchmarks')}</strong></td>
                   <td>
                     Estándar internacional de configuración segura evaluado sobre el tenant.<br />
                     <a href="https://www.cisecurity.org/benchmarks" target="_blank" rel="noopener noreferrer">Center for Internet Security (CIS) Benchmarks</a>
                   </td>
                 </tr>
               </tbody>
+            </table>
+              </td></tr></tbody>
+              <tfoot><tr><td><div class="exec-print-margin-bottom"></div></td></tr></tfoot>
             </table>
           </section>
         </div>
@@ -1879,9 +1967,14 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
     const printBtn = container.querySelector('[data-role="print-exec-pdf"]');
     if (printBtn) {
       printBtn.addEventListener('click', () => {
+        const prevTitle = document.title;
+        document.title = ' ';
         document.body.classList.add('printing-exec-doc');
         window.print();
-        setTimeout(() => document.body.classList.remove('printing-exec-doc'), 600);
+        setTimeout(() => {
+          document.body.classList.remove('printing-exec-doc');
+          document.title = prevTitle;
+        }, 600);
       });
     }
 
@@ -1973,6 +2066,17 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
   }
 
   function sevLabel(s) { return SEV_LABELS[s] || s; }
+
+  function cleanVisualFramework(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/monkey\s*365(\s+for\s+entra\s+id)?(\s+v[0-9.]+)?/gi, 'Rules 365')
+      .replace(/monkey\s+entra(\s+v[0-9.]+)?/gi, 'Rules 365');
+  }
+
+  function cleanEventCode(code) {
+    return String(code || '').replace(/^Monkey365--?/i, 'rules365_');
+  }
 
   function inferWorkload(provider, service) {
     const s = String(service || '').toLowerCase();
@@ -2080,7 +2184,7 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
             <span class="pill-badge">Tenant: ${esc(report.tenantName)}</span>
             <span class="pill-badge">${esc(report.tenantId)}</span>
             <span class="pill-badge">${esc(report.provider)}</span>
-            <span class="pill-badge">${esc(report.frameworkSummary)}</span>
+            <span class="pill-badge">${esc(cleanVisualFramework(report.frameworkSummary))}</span>
             <span class="pill-badge">Fecha: ${esc(dateFormatted)}</span>
           </div>
         </div>
@@ -2364,7 +2468,7 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
       body.innerHTML = `<div class="findings-list">${list.map((f, fIdx) => {
         const open = state.expandedIds.has(f.id);
         const cis = (f.compliance || []).slice(0, 2)
-          .map((c) => `<span class="meta-sep">/</span><span>${esc(c.name)} ${esc(c.reference)}</span>`).join('');
+          .map((c) => `<span class="meta-sep">/</span><span>${esc(cleanVisualFramework(c.name))} ${esc(c.reference)}</span>`).join('');
 
         const serviceTag = f.workload && f.workload !== f.service
           ? `${esc(f.workload)} · ${esc(f.service)}`
@@ -2427,7 +2531,7 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
                 </div>
               </div>
               <div class="section-label">Regla</div>
-              <code>${esc(f.eventCode)}</code>
+              <code>${esc(cleanEventCode(f.eventCode))}</code>
               ${resources}
               ${refs}
             </div>
@@ -2471,7 +2575,7 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
             <div class="framework-head">
               <div>
                 <div class="eyebrow">Marco normativo</div>
-                <h3 class="step-title" style="margin-top:4px;">${esc(fw.framework)}</h3>
+                <h3 class="step-title" style="margin-top:4px;">${esc(cleanVisualFramework(fw.framework))}</h3>
                 <p class="step-desc">${fw.pass} cumplen, ${fw.fail} no cumplen, ${fw.manual} en revisión manual</p>
               </div>
               <div class="framework-score">${pct}<small style="font-size:0.9rem;color:var(--text-dim);">%</small></div>
@@ -2572,6 +2676,9 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
 
     function render() {
       syncTranslateButton();
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.toggle('exec-subtab-active', state.activeSubTab === 'executive');
+      }
       if (state.activeSubTab === 'executive') renderExecutive();
       else if (state.activeSubTab === 'compliance') renderCompliance();
       else if (state.activeSubTab === 'services') renderServices();
@@ -2691,6 +2798,10 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
         standalone: true,
         compucadLogoLightSrc: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJkAAABJCAYAAAAuYoSVAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABbaSURBVHhe7Z33s201Fcf9G/KjFRQQkCIWEEGKoqL0HiEUQ+9ViagIIiICdhQULAhSxFERVKSLiNgAcSyoCLGLIjoq6qg4n+137cnJ2efc89677937HlkzZ869eyfZycp31eRkP+lJjRo1atSoUaNGjRo1atRomHyI6/gQN/chvtKH+Cof4jY+xK30zfUNfIhPq+s1ajRIBaBe4UPcy4e4hw9xF4FrCx/ic32Ia04DlQ/xKdPuN3qCkQABqF7jQzxMn/0FrgaURktH0kaA6kwf4uk+xJMErM3rsstKPsRn+RCfXV9vtIqSD3EnH+JZPsT3+xDPFtC2qsvNN8nMzjuAGy0S8iE+w4d4hA/xUh/i5wSuHdAwddnlRerDCfX1Risx4Uv5EF/kQ/yID/EqH+IVPsTkQ1y3LruiSIHEcteajVYASUu914d4iw/xajQI0WBdbiFIQcVz6+uNVgKSc32MD/F6H+K90mB71OUWmgT44+vrjRYxySxiBu/zIT7oQ/zUYgSXkQ/xxQQB9fVGi5B8iOv5EA/yIf7Uh3i3D/HjPsTd6nKLjXyIa/gQX1Jfb7TISOAiSnzAh3gODnVdZlbyIa6u7D2gJVDAOd/Nh7ivD/FA5dCmfc5VtHqGNComm/5Rn/TIy4pn7eNDPNaHeLEP8QM+xP1Ge9NowUlO87U+xNt9iO9eGs2lNUZAdJwP8VQf4iUysYD2Bh/it3yI9/sQf+1DfMSH+Ns5Po+q3B/0+b2uU5/PF3yIL/AhvtCH+AMf4h05uY/l5K7OyQG0F9R9bLQApPXDa+R3ES3uVZcZIi0VoY3QMESbpDFuK0D0S31nmd3vy/R+p/gAvmmfK9Un+vdlH+KtPsQ7VfceH+J1PsRNtbLweE7uXTm5d+TkPsnHh3iR+rodmrQeQ6PlTFqoPl/g4PuVdZmSpDHQUiRez9PkA0wAhGkFRGgqNCEaET8Oc4vZI+pjWYn0x0tlOmnv2dM+xbNX07X1VW8zfC8f4s66/1Ef4p9ycqfl5E7JyZ2PRvMh3lTcR5NepDXTV5VjazTPpOw42ucOgWWXuoyRD3Fjbb+hPJqECBMNhbbCPDFppDNYSkKrURYArdC1RFYbcnIX5eTeKYBhLhGCM3Uf849GxfzeJaFA6+LHAfq2UD9fJIfZNMwO9X1IfhVaBwCaiUM7Yb4wi/hbbM1ZVNl1acwf5OQuycldkJN7f3Wf9MZrC00MyPDzEBbG9qZlCXKe8KQFZEzih/BPBu4TBRKtEclhPsnmk3RlMk6RxC9qJ7oQjoNycq/OyfWR5xBJo+NXIjQkmQkq0NKMHz+1abdZSX4UJo2dESM7FcTko8RY/ClMCZoO0/eEWZ7Rnjc2TeIWMH6EDA2Oxl9UGntRkZaC8JnQRCNaSM4vmu2LMhVoLMC4KNYgF5oUoBCskIJhdwkavoGtJDmzaK7DimuYB5KZ+C5IKPkrzOjzRms3MpIbgatwoQCHaV2hQc2iIx/ik1kg9iG+x4f4Bl3DFOBjEMbbrol16rqNppMEF+2PcB6C0NZlVnnSut0FPsSH5VPsrSiQJRlSDE3dzwNJ++PHYkIB3lPqMqskKTeFCSR/9Zi+SYjCjBfX5RstOymZTaCAf7vCdgEvCMlhv8mH+Ctl38lsn+ZD3Lou22j+yYe4tgKFl9f3VgmSprpcyzs3yzRuU5drtHxJvvBzfIibrFKpH2WvbXmELTGDGfxGK5bkp72wvr7SkQ/xYO1IYKvLgfX9RiuGcnLr5ORWq68r9bFWfX2loWJjHgnUBft1UKMOZGMAW+kJZ15Z/BPre41WDSJSzcm9KCe3ML5dTo4cza4+xKfW9xqt3JSTWz0nt5e2KrF16b11meVOObm1cnJr19cbrfyE2c3JbZqTe1tOju1Kv8rJ3V6Xa9RomSknd7xAxlbyx+v7S0U5uQ2F4Few/yknt1SOPPY7J7dBTm6pF2+lKTdSnybuxsjJrSHVvnp9z0j3R9ZHJa20vbnGPK8+x7T+QHo+vg57zbaH53WZuSgnt6XqPr++tzSUkxtJdeTkTsjJfT8n99+c3F/Le0tFGvTpObnztHWYHz98OCd3ck5uzuyxQHFETu7N2nbMDyj4+/U5uf1zcoN79mFQTu6onNyJObkdc3IhJ3dsTu5sfuGTkztXbRxU1HmGBIHnnaE+n1kzySgnd6jK7ZuT8zm5A3Jyb2S3qnat8gz24yNYgxMmQEb5KdvW941ycjvl5PbmOfU9I/qZkztcz742J/flnNznBZg5N2NSJid3iPrPzlvG/7qc3MF69nY5ud1ycnvyf13fCCXAWNQW8/xxmUjGuENO7u05uR/l5P6ek3uorr9ElJPbWQ/5WU4u5+T4EcS/pSZ/l5O7Kid3ZF3PCBAK9T/Myf1cH9Qs//84J/c17XMfYWBO7pk5uTfk5L6Zk7tHz/mK/v4N0pOTe1gDvTMntwdgFbgQAq7R37/k5H4rYO5bPWPtnNz18iuYzC/l5G7Lyd2fk/u1xszzvp2Tu1BMBogbFm0wqQgKz/usyvT3i3KbaMI/nZP7yNBuWGlOJu9WjfFf4vXf1C/qwcuxZThpdniAUHxd9R/JyT2Yk7tP/YPXN+bkvqG/rxkScPERwWJevpeT+6P6wXzTDwB3nZ7xKPyq25iZcnK7S2N9Sx3+h9RjZ4f1YaKZiH3qXIzU/eU4hir7T034Qzm534uJtMkgmACe90zVxaSiNQET0mL1AQ0f6pX9gHk86wvqDwBGIOw+zGIsGxT92yIn9wvdf0yTSbs8B4YiCNR7QB+Eg4l5k4QHDQ0wjlEbgBoQjS2XiRefE4ABwYgWkQalf5ggng3I6RsTyd+0D5/uFV9GNKYUwRXqg43ZBIw2GF/JLz4IV6za2VW/B6WfQ3WYM9pj/gAeZR4s25iJZHJ42Ptycnepo6AfSWcghK1olZ/k5P6sB6ERDpTPhS+ET/FB1WUwIJ42kEa0CuHvDWIcnactym+mPqwr0JRgAjT0gbqYE6SqvI8gILH0kQljUmkXxtBHpPfoYpyYVQBv9REg+oomoT5mHR7QDybchIJ2jtQ415QGoT5jgS87jTD0/8/C3N8iIKNdShOPabpbE8cYGQPjQ6vx+0zGSz2bdIDE9d4FEHABJ/cRStr4hMaB2URAatAAlh5k4gcAhgfcZ87QgvQb63CztDt9sTYQyGxtzEyy/wwSjYB5Q6LxhbDlG+uDTcfXYdKRPrTVe2TzARiShdQBQiaIzuNfYTbw8WAsmgvJt8FjlnZXH5g8wGz3kObLMN9FP/GDYEA5YKSQPmA+aB+QAG7u0w9MwHqqjzb6bk7uP7qPQPAMfL/1BXR8MfwQgMakGPO7n7BB7NjVdZj/VRtDSeoL4zMQHK2gA17iF3IdkFMGTYnjjq+Hj0bwAVAw6fAaLUM/uzVgFr3FJzNpuBZYlvU0jq1kZvHxmA+eRVm09I7qH8/ARHLNtBXt8GMX+khb+Gi4AzYOPjzv2/V4p5ImF/WPL0RHeNiNdTlIPg1l8UVgDB2gI5uJKZhSwIFkbFzXhzQITB0dRr0fq+tMwMUyl9wDjL30Q8o4o/1s8vk+piwjwCH1xlgkuvuRCmat0oYI00llfZWDJwDBzD6f/mdsPkQAbdfh2xDI8OX6kF/BDPwjGMDf4xpaDL6NBVNy2kkbnCOAITydMLHtWvUBL1r44Lo+pGciVPCBuUFAu3mRX4lQo00BInNy+EAbL9HzmSvj5+frcnOSohvQSofoyP51mZLwTar/kULTQCD9vPJ+Seo0GpCyABKzi/SiTdGSBoB31nUh+XI2cfhhQ/4QYEJL0RZABDCAGNNuUglzAWyn5WqSaUSQKIvmw9SbX4aGtzYwpb22LeojeCVId9V1zK75f1iOk6b0AbCjmdAqXQpJ/COSBGAEQUTvgwINFbzmA0+sH1gFBBotzT2CrsH1TikSgAgfsA7X12XmJJlGc3pR0WOSOY0EENMuSOcZdRkjmSTSGQZIQA3jkFLUuzn9b6/rQhXI6PNQ1AboadscekBG9IoGwheiLv7cOXXdkmRy0ABMBhqQUB6QYQppA3NJkDS2lUkuBP6t9dXcAlwI6sFrzDq8n2lXhNwOtBiahTYJTvAjJ+b1KpAxFjOXzAFCYiCbuGNGYzFfFr4NWrqJJKaRE+OBIB3pYyATk541yYdBqugEE3JqXcZI0onUGCDxadAQgAytZumS0+q6kCTXmIaTuuVAGfwN02SMizQHmgmNyeRafRzsSdILX+gnTjtjQsvju+FbkmOzNgg0xvJgAjo+KmUAexddKg9lZgdTC5BnSnQXIMPBp13GNhIQlKSAzkyzzY2BjNQHfeca/ZmoWORXU9baWbJlJfkJ+FY8DHWIk3nqJOmQU4i5gFkkTxkIkm0MRUo/WNczUodJrOJsomXwvTAtONyAzAbS/aKpJoHM0iqYvrHTC6Wx8AvpCxoWdwDQ0HccaXsGWnswuy6Tizm1VA7RG34WGhFTY20g4X0EW9QHkADdeHKArhOZMm76h7knmOoi7CGS5qcvRILsEdu68DlpF8CN+XSQ0i1E3NZXwL697iFAaHWLxA+t6xsp6APQ1s6ddZmpJJCgwkEqnUClMvGYhpGlIE0SkkdyDkcRMCLZ5J+QdDpAh5kQtMn6ZX21QX4IMGHjmXC0KBNHkhOGmCYbPF9V5oF+IhD4Q5sMlAFkhN5oSnwIst9oshpkCNTJdX1ITrcFKJhwHPRNdc98MgMZJrxehsFhtzLU75xzmR7SHkwupgpeA9o650jeEJ8QgUTjAiwAhrCQ0Tde4ysiRBtV9YlUmSsTfgNlB0j5WYwPftM/sgFj7xsQL1FCFpGjjG6uy81JyvgSMZKPoREmgpwNkSAaBhAhgYS8OOekOZigC1Qfp5pcFZJL7oiJJaXBIGEAUg1oARgApS7PgkHdmWOSWHwN6jOgQcnKyb1V4CHaof7Y0o80LMxFW/AszBumBnNZRnwAnX5j7vEL4QNmm+/PFIlOAhTG0v2eUdqYumg5nkFCGL8P3xStTGRoAOWDUPSRm46QAiCMk/6QS8QMImhoH4QBDYem49kILXzrQMA2aj0XPuAykBujf/tJ68BvhJdEMn20fjA/vVAqYoXfjIUghOU1rBJzRn+IhPEZyZdZGzz3GmtjZpImARRoGBjLwPDNrlT+DClG+lCv3EcCWWYoE50MDJBgwvB7cOKpQzt0kokg3EZjMlgAwiA7CZSEwiycWQY9eOSlGEH/+NBmn9EvyqBFcap5FmAzICOVTEop2ZRjAploxkmuiMlBQ1kSEgd+JIrV2BBG+sE3bZDAJG9HMGOBkH1KXpHHwlTjx+LzYQV4NvwA3Kxd0i/4DJDgFZPdazvl/wg6eDZ8Ze5QAMwLf3MPZVAmr+FtuQKC4mBszCkf+sS88Tx4gJZlnLYCwQcLcZm1sUQkKSQ0pnMMnIcCFoDFQ5A6VCu2mc6jQkdMlfw0OgajLLFrjiUTxjeDpm0cz5E1UJkYQIom3LO8ZyRTQf/4oH3Hwn9pA6JBtESZ8CWFUTr+SDHjY5Jpj3EiANZPJtj8xm75q3gG42cyqcfkIUi2LETbZvbt0+UDi/qkMvCn6B98gl+llrVlLYQE4RvxPaW5qA/ArP8Ip60U0H/MIBrf+oNmLNdhUS4oEp6BUJnLBLjhjS1x0a6BlT5N9LnnJAUBmBZMJQ9mQngwzEPqYCoDPreuayRTwy4HbLwtRhvjYCZSisRiVtao6vJsoiEkaWRSjYroCv8NRg9uIRIAaYf+dr9QlzliUugLQEdK0QiUA2xoBSI+NCRmFMefyHTIt8SkkcVHe7PEQzoFPgEO2qINPmgGeDGyWK82EGx4AUDRsNRHiJlgtCHaEdM15BLgXhAMIHSUQ6h4NmABuGhVxoclQjszbvhWb0xAIOEj48AsAyLACE/QWmhHrBFtoW3JBlxStrHEJIcToOB08gEwaB3WHwkQWJMbi+iM5Pvgx5GWwAcjGiSzzCBoAyeX9kcAprqYM4D2uvqekRxnJhez2UVKQ6Tn4Lzz3aVj1D7ARyoRGgANg3EVCCjsXFe2E9F3JnFsh4WRQIsPhCmDV/hBtAUw0er4SAjF9iwF1fUhpTooiw8GGFn1wNnH/eD5g0IEyRdGWPEpGQf+KhoW3tAvfGr8KswifZpkHQgS8JlZi2aVgHYAN7k0/Eu0LmNkPESl+9RtLBMpr4WZGUxpzEXKVhMVAbpZ9kfBuMG8j5Ece8A2mOMykrT3/VY9JBMzgrZBCwAUwIdE85mzjzUVPGKypvZpEimzT0BBcDIRWJNI6Q0+WKORSHM+adbE8aIni+LmmwQEzDV+B2ZxYpa70SpOc21XXlqSlsQvwZlHoy3x+wCeKORD7HxiHUXKUfH9nHBtpHCjUVKuD78M/3Am07gkS2w65GTO8hzNXl+bhcrJXp5kx075EHfnuPjyp44+xJGNj40q0vZyHNmJQYORVjOIANneRLIVJx3/awxEbP+R1PMGkrEtzjX5EMcixiGqQWWHBNr1+neuxXWOI+iPjdIrfgw4fRAioRgLwox8iK/msJbq2unl/wtCsy74LgTJZM6pReREE5UR9ZEGIIcHOMeWXgSuwYgbEPgQt60nahLZ8Q4KAJ6v11p3x5rqpRRdOzqSnvep71g+W6dsU493RXXbenQdk9cti9mLxHyIG+oQlok+MAcU1kdO+BA/Uf4/E+lYzamn8ul80uVytHd5fuyykI5pH9xbVUj40/VdH4hc548s7WHLMyRkMbHdT/PKspBOORzLpzHp+ubVid0mTB3M3OXu6vP57ZAaDrErrxsBCn339/UeALv+7uL6WfrmnDgOxOvAwnsB9E2fp/pXAvlIGQ6ULv+fiXi4AWjSyXw6z3WqP1ADVSqbV8GMHNcpiezLckBL8ffI6Yu8xa34uweQBo9w9IcX6+zZjiF6Y0kHKCuvb/yLsQOPZTa6iYKUDSf9wqZCggWiUszmYHLUSGbzqOL/1xR/97t4C+00IhQFAEZ2BesaBzh3Sd3qGc8zPvkQX19c78yaDsLj+FSb41rAunkqrxkJoHX5QQGYSnqJVCe5OrzO7H6XdBMozi/KH6LvTs0WdfsfVHBGmf2t/40JY+fDViADKCWw+helGgN1XGX3YolSu9qrZPQ3jO19J5sUvfWjBKb1ncPiRrZia9EcUwm4SNSS6GTv/5jGKkmCxSsO0TB9pl9vp+vydnZmmwBik4/56/owdGBgNe4+/aIjUzvlwPiK691rg9QXzJ49p1YG3O8FrCS9T2Ekb1cKzswkO27mpN9wiPYq/r60+Lt7w1nxvw0Q1NvA7C1oOJy818iuM8kjv+DmiM/i72ure/2b4XhZgr4H37lUSTEvWOiTkiZ9eielAQtN2Dnp8p3eYuUhJXNZ2yN7juNPRp4F8DFNVrx2kBd5AS60A+2bGQMgfabcwCD+wDf6i0ktBYDJx8wNad7uzXKqU75QbOyXUyUNtQXVwJtG03y4iVQN/rji714bcV588Xep1XB6O3UqG3+2/u7t9tDAVNYYVfoR9XuHekBxDLu+MYUdYyttxXm0pl2RwM7fkTvQ9UdmtncNpPEABCd0j/22QeBiuQWgsazGcs+Y32dOuczlnK8WLDWHtNlYxLpKUXncZvUSh/J6b0oqlYyWsslEWs2n4PU0pjF6E1lpPVP9fUhcBwGKkvBFAEL/2wHV53pvVhSclJqACX+6wGQaa2QNsU4BDJHWa+0nc2NarNEMVPlA/Uu0qixvH8YOhLRMtuVgyrbM8e8lW+YBc1I6/v364qTAA6r6014q0ahRo0aNGjVq1KhRo0Yrmv4Ho9OvJ0Gz9QwAAAAASUVORK5CYII="
       });
+
+      const origTitle = document.title;
+      window.addEventListener('beforeprint', function() { document.title = ' '; });
+      window.addEventListener('afterprint', function() { document.title = origTitle; });
     })();
   </script>
 </body>

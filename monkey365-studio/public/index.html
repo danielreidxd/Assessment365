@@ -15,16 +15,21 @@
   </div>
 
   <div class="app-shell">
-    <header class="topbar glass-panel">
+    <header class="topbar glass-panel no-print">
       <div class="brand-block">
         <img src="/compucad-logo.png" alt="Compucad" class="brand-logo" />
         <div>
-          <h1 class="brand-title">Compucad Assessment 365</h1>
+          <h1 class="brand-title" id="mainBrandTitle">Compucad Assessment 365</h1>
           <p class="brand-subtitle" id="engineStatusLabel">Conectando con el motor de evaluación</p>
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist">
+      <div class="module-switcher" id="moduleSwitcher" aria-label="Selector de módulo">
+        <button type="button" class="module-switch-btn active" data-module="cloud">Assessment 365</button>
+        <button type="button" class="module-switch-btn" data-module="ai">Assessment de IA · Copilot</button>
+      </div>
+
+      <nav class="nav-tabs" id="cloudNavTabs" role="tablist">
         <button type="button" class="nav-tab active" data-view="wizard">Nuevo assessment</button>
         <button type="button" class="nav-tab" data-view="console">
           Ejecución <span id="liveBadge" class="live-dot"></span>
@@ -32,8 +37,19 @@
         <button type="button" class="nav-tab" data-view="dashboard">Resultados</button>
         <button type="button" class="nav-tab" data-view="history">Historial</button>
       </nav>
+
+      <nav class="nav-tabs" id="aiNavTabs" role="tablist" style="display:none;">
+        <button type="button" class="nav-tab active" data-ai-view="prep">Preparación</button>
+        <button type="button" class="nav-tab" data-ai-view="console">
+          Ejecución <span id="aiLiveBadge" class="live-dot"></span>
+        </button>
+        <button type="button" class="nav-tab" data-ai-view="evidences">Evidencias B1–B7</button>
+        <button type="button" class="nav-tab" data-ai-view="analysis">Análisis y Cierre</button>
+        <button type="button" class="nav-tab" data-ai-view="report">Informe e Historial</button>
+      </nav>
     </header>
 
+    <div id="cloudModuleShell">
     <!-- Vista 1: Asistente de assessment -->
     <section id="view-wizard" class="studio-view active">
       <div class="wizard-grid">
@@ -196,7 +212,7 @@
               </div>
               <div class="field auth-extra auth-cert" style="display:none;">
                 <label for="certPathInput">Ruta del certificado .pfx</label>
-                <input id="certPathInput" class="input" type="text" placeholder="C:\Certificados\monkey365.pfx" />
+                <input id="certPathInput" class="input" type="text" placeholder="C:\Certificados\certificado.pfx" />
               </div>
               <div class="field auth-extra auth-cert" style="display:none;">
                 <label for="certPassInput">Contraseña del certificado</label>
@@ -368,7 +384,7 @@
 
         <div class="glass-panel step-section">
           <div class="eyebrow">Importar</div>
-          <h2 class="step-title" style="margin:4px 0 6px;">Resultado JSON de Monkey365</h2>
+          <h2 class="step-title" style="margin:4px 0 6px;">Resultado JSON de evaluación</h2>
           <p class="step-desc" style="margin-bottom:18px;">
             Asocia el archivo <code>.json</code> a un cliente y asígnale un nombre. Se archivará por cliente con su fecha.
           </p>
@@ -405,10 +421,20 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <!-- =====================================================================
+         MODULO INDEPENDIENTE: ASSESSMENT DE IA (MICROSOFT 365 COPILOT)
+         ===================================================================== -->
+    <div id="aiModuleShell" style="display:none;">
+      <div id="aiMountContainer"></div>
+    </div>
   </div>
 
   <script src="/diagnostic-engine.js"></script>
   <script src="/report-engine.js"></script>
   <script src="/app.js"></script>
+  <script src="/ai-report-engine.js"></script>
+  <script src="/ai-app.js"></script>
 </body>
 </html>

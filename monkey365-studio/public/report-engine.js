@@ -59,6 +59,17 @@
 
   function sevLabel(s) { return SEV_LABELS[s] || s; }
 
+  function cleanVisualFramework(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/monkey\s*365(\s+for\s+entra\s+id)?(\s+v[0-9.]+)?/gi, 'Rules 365')
+      .replace(/monkey\s+entra(\s+v[0-9.]+)?/gi, 'Rules 365');
+  }
+
+  function cleanEventCode(code) {
+    return String(code || '').replace(/^Monkey365--?/i, 'rules365_');
+  }
+
   function inferWorkload(provider, service) {
     const s = String(service || '').toLowerCase();
     const p = String(provider || '').toLowerCase();
@@ -165,7 +176,7 @@
             <span class="pill-badge">Tenant: ${esc(report.tenantName)}</span>
             <span class="pill-badge">${esc(report.tenantId)}</span>
             <span class="pill-badge">${esc(report.provider)}</span>
-            <span class="pill-badge">${esc(report.frameworkSummary)}</span>
+            <span class="pill-badge">${esc(cleanVisualFramework(report.frameworkSummary))}</span>
             <span class="pill-badge">Fecha: ${esc(dateFormatted)}</span>
           </div>
         </div>
@@ -449,7 +460,7 @@
       body.innerHTML = `<div class="findings-list">${list.map((f, fIdx) => {
         const open = state.expandedIds.has(f.id);
         const cis = (f.compliance || []).slice(0, 2)
-          .map((c) => `<span class="meta-sep">/</span><span>${esc(c.name)} ${esc(c.reference)}</span>`).join('');
+          .map((c) => `<span class="meta-sep">/</span><span>${esc(cleanVisualFramework(c.name))} ${esc(c.reference)}</span>`).join('');
 
         const serviceTag = f.workload && f.workload !== f.service
           ? `${esc(f.workload)} · ${esc(f.service)}`
@@ -512,7 +523,7 @@
                 </div>
               </div>
               <div class="section-label">Regla</div>
-              <code>${esc(f.eventCode)}</code>
+              <code>${esc(cleanEventCode(f.eventCode))}</code>
               ${resources}
               ${refs}
             </div>
@@ -556,7 +567,7 @@
             <div class="framework-head">
               <div>
                 <div class="eyebrow">Marco normativo</div>
-                <h3 class="step-title" style="margin-top:4px;">${esc(fw.framework)}</h3>
+                <h3 class="step-title" style="margin-top:4px;">${esc(cleanVisualFramework(fw.framework))}</h3>
                 <p class="step-desc">${fw.pass} cumplen, ${fw.fail} no cumplen, ${fw.manual} en revisión manual</p>
               </div>
               <div class="framework-score">${pct}<small style="font-size:0.9rem;color:var(--text-dim);">%</small></div>
@@ -657,6 +668,9 @@
 
     function render() {
       syncTranslateButton();
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.toggle('exec-subtab-active', state.activeSubTab === 'executive');
+      }
       if (state.activeSubTab === 'executive') renderExecutive();
       else if (state.activeSubTab === 'compliance') renderCompliance();
       else if (state.activeSubTab === 'services') renderServices();

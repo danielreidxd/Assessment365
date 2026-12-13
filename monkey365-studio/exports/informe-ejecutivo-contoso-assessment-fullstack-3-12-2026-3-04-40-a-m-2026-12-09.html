@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assessment FullStack (3/12/2026, 3:04:40 a.m.) — Informe Ejecutivo Compucad</title>
+  <style>
+    /* ==========================================================================
+   Monkey365 Studio — Tema sobrio
+   Fondo: degradado difuminado ambar / azul / negro con grano de pelicula
+   ========================================================================== */
+
+:root {
+  --accent: #c9a25a;
+  --accent-soft: rgba(201, 162, 90, 0.14);
+  --accent-line: rgba(201, 162, 90, 0.38);
+  --gold-bright: var(--accent); /* alias de compatibilidad */
+
+  --surface: rgba(8, 12, 20, 0.66);
+  --surface-strong: rgba(6, 9, 16, 0.82);
+  --surface-raised: rgba(255, 255, 255, 0.035);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  --text-main: #ece8e1;
+  --text-muted: #a7adb8;
+  --text-dim: #737b88;
+
+  --sev-critical: #b5544c;
+  --sev-high: #bf7a45;
+  --sev-medium: #b89a55;
+  --sev-low: #5f86a8;
+  --sev-info: #7d8590;
+  --st-pass: #5f937a;
+  --st-fail: #b5544c;
+  --st-manual: #a88a4e;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: #04070d;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.55;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; color: var(--text-muted); }
+
+/* --------------------------------------------------------------------------
+   Fondo
+   -------------------------------------------------------------------------- */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #04070d;
+}
+
+.bg-mesh {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse 55% 42% at 22% 6%,  rgba(243, 176, 38, 0.95) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 34% at 62% 4%,  rgba(226, 132, 30, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 98% 6%,  rgba(92, 38, 18, 0.85) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 26% at 40% 30%, rgba(120, 150, 150, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 38% at 62% 48%, rgba(38, 140, 212, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 4% 48%,  rgba(18, 58, 150, 0.95) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 30% at 78% 78%, rgba(18, 70, 140, 0.55) 0%, transparent 72%),
+    radial-gradient(ellipse 80% 45% at 40% 100%, rgba(2, 3, 8, 1) 0%, transparent 75%),
+    linear-gradient(180deg, #2a2a2a 0%, #0c1a33 40%, #050a16 72%, #020308 100%);
+  filter: blur(36px) saturate(0.92);
+}
+
+.bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Estructura
+   -------------------------------------------------------------------------- */
+.app-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.glass-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.glass-card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   Barra superior
+   -------------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 22px;
+  flex-wrap: wrap;
+}
+
+.brand-block { display: flex; align-items: center; gap: 16px; }
+
+.brand-logo {
+  height: 42px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  padding-right: 16px;
+  border-right: 1px solid var(--line-strong);
+}
+
+.brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  display: grid;
+  place-items: center;
+}
+
+.brand-title { font-size: 1.02rem; font-weight: 600; letter-spacing: 0.01em; color: #f4f1ec; }
+.brand-subtitle { font-size: 0.76rem; color: var(--text-dim); }
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid transparent;
+}
+
+.nav-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.nav-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+.nav-tab.active { color: #ffffff; }
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -2px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev-critical);
+  display: none;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------------------
+   Botones
+   -------------------------------------------------------------------------- */
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-size: 0.83rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.btn-primary, .btn-gold {
+  background: #ece8e1;
+  color: #0b0f17;
+  border-color: #ece8e1;
+}
+.btn-primary:hover, .btn-gold:hover { background: #ffffff; border-color: #ffffff; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-main);
+  border-color: var(--line-strong);
+}
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+
+.btn-danger {
+  background: transparent;
+  color: #d39a94;
+  border-color: rgba(181, 84, 76, 0.45);
+}
+.btn-danger:hover { background: rgba(181, 84, 76, 0.12); }
+
+.btn-sm { padding: 5px 11px; font-size: 0.76rem; }
+.btn-block { width: 100%; padding: 11px; }
+
+/* --------------------------------------------------------------------------
+   Vistas
+   -------------------------------------------------------------------------- */
+.studio-view { display: none; animation: fadeIn 0.25s ease; }
+.studio-view.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* --------------------------------------------------------------------------
+   Asistente de Assessment
+   -------------------------------------------------------------------------- */
+.wizard-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) { .wizard-grid { grid-template-columns: 1fr; } }
+
+.wizard-steps-col { display: flex; flex-direction: column; gap: 16px; }
+
+.step-section { padding: 24px 26px; }
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.step-title-group { display: flex; align-items: flex-start; gap: 14px; }
+
+.step-number {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  padding-top: 3px;
+  min-width: 22px;
+}
+
+.step-title { font-size: 1rem; font-weight: 600; color: #f4f1ec; }
+.step-desc { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+
+.platform-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 1020px) { .platform-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .platform-cards { grid-template-columns: 1fr; } }
+
+.platform-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.platform-card:hover { border-color: var(--line-strong); }
+.platform-card.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.platform-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.platform-card.selected .platform-tag { color: var(--accent); }
+
+.platform-card h3 { font-size: 0.94rem; font-weight: 600; margin-bottom: 4px; }
+.platform-card p { font-size: 0.77rem; color: var(--text-muted); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.input, .select {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input::placeholder { color: var(--text-dim); }
+.input:focus, .select:focus { border-color: var(--accent-line); }
+.input.input-invalid, .select.input-invalid { border-color: var(--sev-critical); }
+.select option, .select optgroup { background: #0b0f17; color: var(--text-main); }
+
+.req-mark {
+  color: var(--accent);
+  font-size: 0.7rem;
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.validation-msg {
+  font-size: 0.75rem;
+  color: #d39a94;
+  margin-top: 4px;
+  display: none;
+}
+.validation-msg.visible { display: block; }
+
+.similarity-alert {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-line);
+  background: rgba(201, 162, 90, 0.11);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.similarity-alert.visible { display: flex; }
+
+.client-group-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.client-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.btn-lang-active {
+  border-color: var(--accent-line) !important;
+  background: var(--accent-soft) !important;
+  color: #f4f1ec !important;
+}
+
+.checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-pill input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+.auth-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.auth-pill {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.auth-pill strong { display: block; color: #f4f1ec; font-size: 0.83rem; font-weight: 600; }
+.auth-pill span { font-size: 0.73rem; color: var(--text-dim); }
+.auth-pill:hover { border-color: var(--line-strong); }
+.auth-pill.selected { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.collector-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.service-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+.service-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.service-chip:hover { border-color: var(--line-strong); color: var(--text-main); }
+.service-chip.selected { border-color: var(--accent-line); color: #efe2c6; background: var(--accent-soft); }
+
+.collectors-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.collector-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.collector-item:hover { border-color: var(--line-strong); }
+.collector-item.checked { border-color: var(--accent-line); background: rgba(201, 162, 90, 0.06); }
+.collector-item input { margin-top: 3px; accent-color: var(--accent); }
+
+.collector-meta-title { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+.collector-meta-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+
+.summary-sticky {
+  position: sticky;
+  top: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summary-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.summary-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.summary-list dt { color: var(--text-dim); }
+.summary-list dd { color: var(--text-main); text-align: right; }
+
+.code-preview {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 0.73rem;
+  color: #b9c2cf;
+  max-height: 250px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   Consola
+   -------------------------------------------------------------------------- */
+.console-box {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  height: 460px;
+  overflow-y: auto;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.log-line { color: #aab2bd; }
+.log-line.err { color: #d39a94; }
+.log-line.warn { color: #cdb27a; }
+.log-line.studio { color: #e4ddd0; }
+
+.device-code-banner {
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.device-code-value {
+  font-family: Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 4px;
+  color: #f4f1ec;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Reporte interactivo (compartido con HTML exportado)
+   -------------------------------------------------------------------------- */
+.report-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.report-name { font-size: 1.35rem; font-weight: 600; color: #f6f3ee; margin-top: 4px; }
+
+.report-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+}
+
+.pill-badge.gold { color: #dcc596; border-color: var(--accent-line); }
+
+.score-block { text-align: right; }
+.score-value { font-size: 2.6rem; font-weight: 300; line-height: 1; color: #f6f3ee; margin-top: 4px; }
+.score-value small { font-size: 1rem; color: var(--text-dim); margin-left: 2px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi-card { padding: 18px 20px; cursor: pointer; }
+.kpi-label { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+.kpi-value { font-size: 1.9rem; font-weight: 300; margin-top: 8px; line-height: 1.1; color: #f6f3ee; }
+.kpi-sub { font-size: 0.73rem; color: var(--text-dim); margin-top: 6px; }
+.kpi-card .kpi-mark { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 980px) { .charts-row { grid-template-columns: 1fr; } }
+
+.chart-box { padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.chart-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #f4f1ec;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chart-title .hint { font-size: 0.7rem; font-weight: 400; color: var(--text-dim); }
+
+.donut-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+
+.donut-legend { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.legend-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-main); }
+.legend-item strong { color: var(--text-main); font-weight: 500; }
+
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+.service-bars { display: flex; flex-direction: column; gap: 6px; }
+
+.srv-bar-row {
+  display: grid;
+  grid-template-columns: 190px 1fr 80px;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.srv-bar-row:hover { background: rgba(255, 255, 255, 0.035); }
+
+.srv-bar-name { font-size: 0.8rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.srv-bar-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+}
+
+.srv-seg-fail   { background: var(--st-fail); height: 100%; }
+.srv-seg-manual { background: var(--st-manual); height: 100%; }
+.srv-seg-pass   { background: var(--st-pass); height: 100%; }
+
+.srv-bar-counts { font-size: 0.74rem; text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.report-subtabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.workload-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.workload-pill {
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 20, 0.52);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 7px 13px;
+  font-size: 0.79rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.workload-pill:hover {
+  border-color: var(--line-strong);
+  color: var(--text-main);
+}
+
+.workload-pill.active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: #f4f1ec;
+}
+
+.workload-count {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.workload-pill.active .workload-count {
+  color: var(--accent);
+}
+
+.chart-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.chart-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chart-mode-btn.active {
+  background: var(--accent-soft);
+  color: #f4f1ec;
+}
+
+.findings-list { display: flex; flex-direction: column; gap: 8px; }
+
+.finding-card {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+}
+
+.finding-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sev-medium);
+}
+
+.finding-card[data-sev="Critical"]::before { background: var(--sev-critical); }
+.finding-card[data-sev="High"]::before     { background: var(--sev-high); }
+.finding-card[data-sev="Medium"]::before   { background: var(--sev-medium); }
+.finding-card[data-sev="Low"]::before      { background: var(--sev-low); }
+.finding-card[data-status="pass"]::before  { background: var(--st-pass); }
+.finding-card[data-status="manual"]::before{ background: var(--st-manual); }
+
+.finding-summary {
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+.finding-summary:hover { background: rgba(255, 255, 255, 0.02); }
+
+.finding-title-wrap { display: flex; flex-direction: column; gap: 6px; }
+.finding-title { font-size: 0.9rem; font-weight: 500; color: #f4f1ec; }
+
+.finding-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.73rem;
+  color: var(--text-dim);
+}
+
+.meta-sep { color: rgba(255, 255, 255, 0.18); }
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--text-muted);
+  border-bottom: 1px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.finding-card.expanded .chevron { transform: rotate(-135deg); }
+
+.sev-badge, .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.sev-badge::before, .status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sev-Critical { color: #d08b84; }
+.sev-High     { color: #d19e76; }
+.sev-Medium   { color: #cdb683; }
+.sev-Low      { color: #8eaecb; }
+.sev-Info     { color: #9aa2ad; }
+
+.st-fail   { color: #d08b84; }
+.st-pass   { color: #8fbba6; }
+.st-manual { color: #c8ad7a; }
+
+.finding-details { display: none; padding: 4px 20px 20px; border-top: 1px solid var(--line); }
+.finding-card.expanded .finding-details { display: block; }
+
+.detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+@media (max-width: 860px) { .detail-columns { grid-template-columns: 1fr; } }
+
+.detail-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.detail-block h4 {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.detail-block p, .detail-block pre {
+  font-size: 0.82rem;
+  color: #d4d0c9;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.section-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 18px 0 8px;
+}
+
+.resources-table-wrap { overflow-x: auto; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+
+.data-table th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #d4d0c9; vertical-align: top; }
+.data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+.data-table .sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; word-break: break-all; }
+
+.ref-links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; }
+.ref-links a { font-size: 0.76rem; color: #c8b994; text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+.ref-links a:hover { color: #efe2c6; }
+
+.empty-state { padding: 36px; text-align: center; color: var(--text-muted); }
+
+.framework-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.framework-score { font-size: 1.6rem; font-weight: 300; color: #f6f3ee; }
+
+.service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+.json-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 8, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.json-modal-backdrop.open { display: flex; }
+
+.json-modal { width: min(760px, 100%); max-height: 85vh; display: flex; flex-direction: column; padding: 22px; background: var(--surface-strong); }
+
+.json-modal pre {
+  margin-top: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  overflow: auto;
+  font-family: Consolas, monospace;
+  font-size: 0.76rem;
+  color: #b9c2cf;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ==========================================================================
+   INFORME DIAGNOSTICO EJECUTIVO MULTIPAGINA (PORTADA + DIAGNOSTICO)
+   ========================================================================== */
+.exec-report-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.exec-toolbar {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.exec-document-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+}
+
+.exec-page {
+  width: min(880px, 100%);
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 6px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48);
+  padding: 58px 64px;
+}
+
+@media (max-width: 720px) {
+  .exec-page { padding: 32px 22px; }
+}
+
+/* Hoja 1: Portada exclusiva */
+.exec-cover-page {
+  min-height: 1020px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  page-break-after: always;
+  break-after: page;
+}
+
+.exec-cover-top {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+
+.exec-compucad-logo {
+  height: 78px;
+  width: auto;
+  object-fit: contain;
+}
+
+.exec-cover-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  width: 100%;
+  padding: 40px 0;
+}
+
+.exec-avant-title {
+  font-family: 'ITC Avant Garde Pro MD', 'ITC Avant Garde Gothic Pro', 'ITC Avant Garde Gothic Std', 'ITC Avant Garde Gothic', 'Avant Garde', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 26pt;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #111827;
+  text-align: center;
+  max-width: 680px;
+}
+
+.exec-client-brand-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+}
+
+.exec-client-logo {
+  max-height: 115px;
+  max-width: 320px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.exec-client-name-fallback {
+  font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 18pt;
+  font-weight: 600;
+  color: #334155;
+  padding: 14px 32px;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  letter-spacing: 0.04em;
+}
+
+.exec-cover-footer {
+  font-size: 0.82rem;
+  color: #64748b;
+  padding-bottom: 8px;
+}
+
+/* Hoja 2+: Cuerpo del Diagnostico */
+.exec-body-page {
+  font-family: 'Segoe UI', Calibri, Inter, sans-serif;
+  line-height: 1.62;
+}
+
+.exec-print-frame {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.exec-print-frame > thead > tr > td,
+.exec-print-frame > tbody > tr > td,
+.exec-print-frame > tfoot > tr > td {
+  padding: 0;
+  border: none;
+}
+.exec-print-margin-top,
+.exec-print-margin-bottom {
+  height: 0;
+}
+
+.exec-h2 {
+  font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: #0f172a;
+  border-bottom: 2px solid #e27812;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+.exec-h3 {
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 22px 0 10px;
+}
+
+.exec-p {
+  font-size: 0.92rem;
+  color: #334155;
+  margin-bottom: 12px;
+  text-align: justify;
+}
+
+.exec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 18px;
+  font-size: 0.83rem;
+}
+
+.exec-table th {
+  background: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.exec-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  vertical-align: top;
+}
+
+.exec-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.exec-score-pill {
+  display: inline-block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.exec-status-label {
+  font-weight: 600;
+  color: #9a5b13;
+}
+
+.exec-risk-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exec-risk-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.exec-sev-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.exec-sev-critica { background: #fee2e2; color: #991b1b; }
+.exec-sev-alta    { background: #ffedd5; color: #9a3412; }
+.exec-sev-media   { background: #fef3c7; color: #92400e; }
+.exec-sev-baja    { background: #e0f2fe; color: #075985; }
+
+.exec-sources-table a {
+  color: #c2610c;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+.exec-sources-table a:hover { text-decoration: underline; }
+
+/* Indicador visual en modo edicion manual del consultor */
+.exec-editing [data-editable="1"] {
+  outline: 1px dashed #c9a25a;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.exec-editing [data-editable="1"]:focus {
+  outline: 2px solid #e27812;
+  background: #fffbeb;
+}
+
+@media print {
+  /* margin: 0 elimina automaticamente encabezados (fecha/hora/titulo) y pies de pagina (localhost:3650 / file://) del navegador */
+  @page {
+    size: letter;
+    margin: 0 !important;
+  }
+
+  .bg-stage,
+  .no-print,
+  .topbar,
+  .topbar-actions,
+  .exec-toolbar,
+  .exec-standalone-bar,
+  .filter-bar,
+  .workload-filter-strip,
+  .nav-tabs,
+  .report-subtabs,
+  #view-dashboard > .glass-panel,
+  .exec-cover-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-shell {
+    padding: 14mm 16mm !important;
+    max-width: 100% !important;
+  }
+
+  body.printing-exec-doc .app-shell,
+  body.exec-subtab-active .app-shell {
+    padding: 0 !important;
+  }
+
+  /* Al imprimir el Informe Ejecutivo, ocultar las tarjetas oscuras superiores del dashboard */
+  body.printing-exec-doc #view-dashboard > .glass-panel,
+  body.printing-exec-doc .report-hero,
+  body.printing-exec-doc .kpi-grid,
+  body.printing-exec-doc .charts-row,
+  body.exec-subtab-active #view-dashboard > .glass-panel,
+  body.exec-subtab-active .report-hero,
+  body.exec-subtab-active .kpi-grid,
+  body.exec-subtab-active .charts-row {
+    display: none !important;
+  }
+
+  .exec-document-canvas {
+    gap: 0 !important;
+    display: block !important;
+  }
+
+  .exec-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+
+  .exec-cover-page {
+    height: 98vh !important;
+    min-height: 98vh !important;
+    max-height: 98vh !important;
+    padding: 22mm 20mm !important;
+    box-sizing: border-box !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .exec-body-page {
+    padding: 0 18mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .exec-print-margin-top,
+  .exec-print-margin-bottom {
+    height: 16mm !important;
+  }
+
+  .exec-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .finding-details {
+    display: block !important;
+  }
+}
+
+    body.exec-standalone-body { background: #e5e7eb; color: #111827; padding: 24px 12px; }
+    .exec-standalone-bar { max-width: 880px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 10px; }
+    @media print { body.exec-standalone-body { background: #ffffff; padding: 0; } .exec-standalone-bar { display: none !important; } }
+  </style>
+</head>
+<body class="exec-standalone-body printing-exec-doc">
+  <div class="exec-standalone-bar no-print">
+    <button type="button" class="btn btn-primary btn-sm" style="background:#111827;color:#ffffff;border-color:#111827;" onclick="var t=document.title;document.title=' ';window.print();setTimeout(function(){document.title=t;},600);">
+      Imprimir / Guardar como PDF
+    </button>
+  </div>
+  <div id="execStandaloneMount">
+    <div class="exec-document-canvas">
+          <!-- ================================================================
+               HOJA 1: PORTADA EXCLUSIVA
+               ================================================================ -->
+          <section class="exec-page exec-cover-page">
+            <div class="exec-cover-top">
+              <img src="data:image/png;base64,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" alt="Compucad" class="exec-compucad-logo">
+            </div>
+
+            <div class="exec-cover-center">
+              <h1 class="exec-avant-title" data-editable="1">Assessment de Seguridad Microsoft 365</h1>
+
+              <div class="exec-client-brand-box">
+                <div class="exec-client-name-fallback" data-editable="1">Contoso</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               HOJA 2+: DIAGNOSTICO EJECUTIVO
+               ================================================================ -->
+          <section class="exec-page exec-body-page">
+            <table class="exec-print-frame">
+              <thead><tr><td><div class="exec-print-margin-top"></div></td></tr></thead>
+              <tbody><tr><td class="exec-print-body-cell">
+            <h2 class="exec-h2" data-editable="1">Panorama Actual</h2>
+            <p class="exec-p" data-editable="1">La postura actual de seguridad coloca a Contoso en un nivel de riesgo Alto. Durante la evaluación técnica (122 controles analizados sobre el tenant Contoso) se identificó que el entorno opera con múltiples configuraciones predeterminadas y brechas de endurecimiento que limitan la capacidad preventiva frente a amenazas actuales, concentradas principalmente en Entra ID, Exchange Online, Defender, Purview, SharePoint Online. Adicionalmente, se detectó operación bajo un esquema de sincronización de identidad híbrida (Entra Connect), lo que exige resguardar tanto los privilegios en la nube como la superficie de identidad local.</p>
+            <p class="exec-p" data-editable="1">La evaluación toma como referencia los controles de seguridad de 4 marcos (CIS Microsoft 365 Foundations v7.0.0 · Rules 365 · CIS Microsoft 365 Foundations v6.0.1 · CIS Microsoft Azure Foundations v6.0.0) en alineación con Microsoft Secure Score, la métrica de referencia que mide la postura de seguridad en la nube, permite compararse frente a organizaciones similares e identifica brechas prioritarias de mitigación.</p>
+
+            <h3 class="exec-h3" data-editable="1">Estado general</h3>
+            <table class="exec-table exec-status-table">
+              <thead>
+                <tr>
+                  <th style="width:22%;">Indicador</th>
+                  <th style="width:23%;">Valor</th>
+                  <th style="width:55%;">Interpretación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong data-editable="1">Postura de Seguridad (Índice de Cumplimiento)</strong></td>
+                  <td><span class="exec-score-pill" data-editable="1">36.89%</span></td>
+                  <td data-editable="1">Índice de controles preventivos y de detección cumplidos durante la auditoría (45 controles aprobados de 122 evaluados), alineado a la metodología de Microsoft Secure Score y 4 marcos (CIS Microsoft 365 Foundations v7.0.0 · Rules 365 · CIS Microsoft 365 Foundations v6.0.1 · CIS Microsoft Azure Foundations v6.0.0). Un mayor porcentaje refleja menor superficie de exposición. El desglose actual por dominio muestra: Identidad 36.84%, Aplicaciones 25.00%, Colaboración y Correo 35.71%, Dispositivos y Defensa 36.36%, Datos 57.14%.</td>
+                </tr>
+                <tr>
+                  <td><strong data-editable="1">Estado global</strong></td>
+                  <td><span class="exec-status-label" data-editable="1">Con observaciones relevantes</span></td>
+                  <td data-editable="1">Se identificaron 77 controles con desviación (31 de severidad crítica o alta) distribuidos en Entra ID, Exchange Online, Defender, Purview, SharePoint Online, afectando 147 objetos o configuraciones que requieren atención estructurada.</td>
+                </tr>
+                <tr>
+                  <td><strong data-editable="1">Riesgo global</strong></td>
+                  <td>
+                    <span class="exec-risk-indicator">
+                      <i class="exec-risk-dot" style="background:#b5544c;"></i>
+                      <strong data-editable="1">Alto</strong>
+                    </span>
+                  </td>
+                  <td data-editable="1">La exposición actual deriva principalmente de: cobertura inconsistente de autenticación multifactor (mfa) o ausencia de métodos resistentes a phishing; uso compartido externo permisivo en sharepoint online y onedrive sin expiración forzosa; protocolos de autenticación heredados (legacy auth) o flujo device code no bloqueados; gobierno deficiente de cuentas privilegiadas (exceso de global admins o falta de cuentas de emergencia break-glass dedicadas). Estas condiciones incrementan la probabilidad de incidentes de compromiso de cuentas, suplantación o fuga de información si no se corrigen.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2 class="exec-h2" style="margin-top:28px;" data-editable="1">Qué falta y por qué es prioritario</h2>
+            <p class="exec-p" data-editable="1">
+              Los siguientes riesgos representan las brechas con mayor probabilidad de generar un incidente de seguridad significativo. Están organizados por severidad considerando impacto al negocio y facilidad de explotación.
+            </p>
+
+            <table class="exec-table exec-Action-table">
+              <thead>
+                <tr>
+                  <th style="width:4%;">#</th>
+                  <th style="width:22%;">Riesgo</th>
+                  <th style="width:10%;">Severidad</th>
+                  <th style="width:11%;">Probabilidad</th>
+                  <th style="width:25%;">Impacto al negocio</th>
+                  <th style="width:28%;">Recomendación</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">1</td>
+                    <td><strong data-editable="1">Cobertura inconsistente de autenticación multifactor (MFA) o ausencia de métodos resistentes a phishing.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-critica" data-editable="1">Crítica</span></td>
+                    <td data-editable="1">Muy alta</td>
+                    <td data-editable="1">Compromiso de identidades privilegiadas y de usuarios, robo de credenciales y acceso no autorizado a correo, archivos y Teams.</td>
+                    <td data-editable="1">Asegurar adopción del 100% de MFA mediante Acceso Condicional, deshabilitar MFA por usuario heredado y exigir métodos resistentes a phishing en roles administrativos.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">2</td>
+                    <td><strong data-editable="1">Uso compartido externo permisivo en SharePoint Online y OneDrive sin expiración forzosa.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-critica" data-editable="1">Crítica</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Fuga de información confidencial mediante vínculos compartidos sin verificación estricta de destinatario o accesos de invitados permanentes.</td>
+                    <td data-editable="1">Restringir el uso compartido a personas específicas o invitados autenticados, fijar expiración automática de accesos externos e impedir que invitados recompartan archivos.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">3</td>
+                    <td><strong data-editable="1">Protocolos de autenticación heredados (Legacy Auth) o flujo Device Code no bloqueados.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-critica" data-editable="1">Crítica</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Evasión directa de controles MFA mediante ataques de password spraying, fuerza bruta o phishing de código de dispositivo.</td>
+                    <td data-editable="1">Bloquear protocolos heredados y restringir el flujo de inicio de sesión Device Code mediante directivas de Acceso Condicional.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">4</td>
+                    <td><strong data-editable="1">Gobierno deficiente de cuentas privilegiadas (exceso de Global Admins o falta de cuentas de emergencia break-glass dedicadas).</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-critica" data-editable="1">Crítica</span></td>
+                    <td data-editable="1">Media</td>
+                    <td data-editable="1">Superficie crítica de compromiso total del tenant o riesgo de bloqueo administrativo masivo ante incidentes o fallos de Acceso Condicional.</td>
+                    <td data-editable="1">Limitar Global Administrators a menos de 4 cuentas exclusivas en nube, implementar al menos 2 cuentas break-glass monitoreadas y aplicar privilegios mínimos.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">5</td>
+                    <td><strong data-editable="1">Federación externa y políticas de reuniones en Microsoft Teams abiertas a usuarios externos o anónimos.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Ingeniería social, suplantación de identidad por chat externo e ingreso no autorizado de terceros a reuniones internas.</td>
+                    <td data-editable="1">Restringir la comunicación con usuarios externos no administrados a dominios permitidos (allowlist), obligar sala de espera (lobby) y desactivar chat anónimo.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">6</td>
+                    <td><strong data-editable="1">Riesgos en gobierno de aplicaciones OAuth, secretos de cliente prolongados o URIs de redirección inseguras.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Aplicaciones con acceso persistente a datos sin rotación de credenciales; vector de persistencia y robo de tokens.</td>
+                    <td data-editable="1">Restringir el consentimiento de usuarios a aplicaciones de terceros, auditar secretos activos con vigencia menor a 180 días y depurar URIs o apps de prueba.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">7</td>
+                    <td><strong data-editable="1">Visibilidad operativa y monitoreo de seguridad limitados (búsqueda de auditoría, alertas administrativas o protección de cuentas prioritarias).</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Media</td>
+                    <td data-editable="1">Mayor tiempo de detección y respuesta ante incidentes (MTTD/MTTR) por falta de telemetría unificada y alertas tempranas.</td>
+                    <td data-editable="1">Asegurar la ingesta del registro de auditoría unificado en Purview, configurar notificaciones de incidentes/malware para administradores y proteger cuentas ejecutivas prioritarias.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">8</td>
+                    <td><strong data-editable="1">Protección avanzada contra phishing, enlaces maliciosos (Safe Links) y adjuntos (Safe Attachments) incompleta o deshabilitada.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Alta exposición a campañas de phishing dirigido, malware zero-day en adjuntos y compromiso de correo empresarial (BEC).</td>
+                    <td data-editable="1">Habilitar y estandarizar políticas de Safe Links, Safe Attachments, filtrado integral de adjuntos y Anti-Phishing en Microsoft Defender.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">9</td>
+                    <td><strong data-editable="1">Permisos predeterminados que permiten a usuarios estándar registrar aplicaciones, crear grupos/tenants o acceder al portal de Entra.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Media</td>
+                    <td data-editable="1">Crecimiento descontrolado de objetos en el directorio, reducción de visibilidad administrativa y ampliación de superficie de ataque.</td>
+                    <td data-editable="1">Restringir el registro de aplicaciones, la creación de grupos/tenants y el acceso al centro de administración de Entra exclusivamente a roles delegados.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">10</td>
+                    <td><strong data-editable="1">Ausencia o cobertura parcial de políticas Zero Trust basadas en riesgo de usuario/inicio de sesión y caducidad de sesiones.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Media-Alta</td>
+                    <td data-editable="1">Sesiones persistentes en equipos no confiables e incapacidad de bloquear automáticamente accesos anómalos o credenciales filtradas.</td>
+                    <td data-editable="1">Implementar políticas de bloqueo ante riesgo de usuario e inicio de sesión medio/alto, frecuencia de reautenticación para administradores y cierre por inactividad.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">11</td>
+                    <td><strong data-editable="1">Gobierno de información limitado (ausencia de políticas DLP en Teams/Copilot o almacenamiento externo permitido).</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Media-Alta</td>
+                    <td data-editable="1">Información sensible compartida sin clasificación ni prevención automática de fuga de datos en canales colaborativos e IA.</td>
+                    <td data-editable="1">Habilitar políticas de Prevención de Pérdida de Datos (DLP) en Purview para Exchange, SharePoint, Teams y Copilot, y bloquear proveedores de almacenamiento de terceros.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">12</td>
+                    <td><strong data-editable="1">Controles insuficientes contra exfiltración por correo, límites de spam saliente o falta de etiquetado de remitentes externos.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Exfiltración silenciosa de correos si un buzón se compromete (táctica típica de BEC) y mayor susceptibilidad a suplantación externa.</td>
+                    <td data-editable="1">Bloquear el reenvío automático externo, configurar límites y alertas de spam saliente, y activar el identificador visual de remitentes externos.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">13</td>
+                    <td><strong data-editable="1">Colaboración externa e invitación de usuarios invitados (B2B) con permisos amplios en el directorio.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-alta" data-editable="1">Alta</span></td>
+                    <td data-editable="1">Media-Alta</td>
+                    <td data-editable="1">Enumeración de objetos del directorio por cuentas externas e invitación no controlada de terceros fuera de TI.</td>
+                    <td data-editable="1">Restringir el acceso de usuarios invitados a las propiedades de sus propios objetos y limitar quién puede enviar invitaciones B2B a roles autorizados.</td>
+                  </tr>
+                
+                  <tr>
+                    <td style="text-align:center;font-weight:600;">14</td>
+                    <td><strong data-editable="1">Acceso permitido desde dispositivos no administrados y sin validación de cumplimiento de endpoint.</strong></td>
+                    <td><span class="exec-sev-tag exec-sev-media" data-editable="1">Media</span></td>
+                    <td data-editable="1">Alta</td>
+                    <td data-editable="1">Descarga y sincronización de datos corporativos en equipos personales o sin protección estandarizada.</td>
+                    <td data-editable="1">Exigir dispositivos administrados y conformes (Intune / Acceso Condicional) para acceder a recursos críticos y restringir sincronización de OneDrive en equipos no gestionados.</td>
+                  </tr>
+                
+              </tbody>
+            </table>
+
+            <h2 class="exec-h2" style="margin-top:28px;" data-editable="1">Conclusión</h2>
+            <p class="exec-p" data-editable="1">Contoso mantiene una operación activa sobre su ecosistema cloud y cuenta ya con controles favorables validados en Entra ID, Defender, Purview, Exchange Online (45 reglas cumplidas). Sin embargo, el diagnóstico demuestra que una parte importante de la seguridad depende todavía de parámetros predeterminados, dejando exposición frente a las amenazas más frecuentes del sector: phishing dirigido, compromiso de correo e identidades empresariales (BEC), ransomware y exfiltración de documentos.</p>
+            <p class="exec-p" data-editable="1">El índice de postura obtenido de 36.89% y los 77 hallazgos documentados confirman oportunidades claras de endurecimiento, especialmente en los dominios de identidad, aplicaciones, colaboración, dispositivos.</p>
+            <p class="exec-p" data-editable="1">La evolución hacia una arquitectura Zero Trust no requiere una transformación abrupta: puede ejecutarse de manera gradual y priorizada, comenzando de inmediato por los quick wins de alto impacto identificados en este informe (cobertura inconsistente de autenticación multifactor, uso compartido externo permisivo en sharepoint online y onedrive sin expiración forzosa, protocolos de autenticación heredados, gobierno deficiente de cuentas privilegiadas) y consolidando posteriormente el gobierno continuo de datos, endpoints y monitoreo.</p>
+
+            <h2 class="exec-h2" style="margin-top:28px;" data-editable="1">Fuentes consultadas</h2>
+            <table class="exec-table exec-sources-table">
+              <tbody>
+                <tr>
+                  <td style="width:32%;"><strong>Microsoft Secure Score</strong></td>
+                  <td>
+                    Información oficial sobre medición de postura y benchmarking con organizaciones similares.<br>
+                    <a href="https://learn.microsoft.com/es-es/defender-xdr/microsoft-secure-score" target="_blank" rel="noopener noreferrer">Microsoft Secure Score - Microsoft Defender XDR | Microsoft Learn</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Microsoft Digital Defense Report 2025</strong></td>
+                  <td>
+                    Tendencias globales: ransomware, extorsión, robo de datos y tácticas de ataque.<br>
+                    <a href="https://www.microsoft.com/en-us/security/security-insider/microsoft-digital-defense-report" target="_blank" rel="noopener noreferrer">Microsoft Digital Defense Report - Microsoft Security Insider</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Vectores de ataque: identidad, endpoint, correo</strong></td>
+                  <td>
+                    Documentación oficial de Microsoft sobre tácticas de ransomware operado por humanos y acceso inicial.<br>
+                    <a href="https://learn.microsoft.com/es-es/defender-xdr/human-operated-ransomware" target="_blank" rel="noopener noreferrer">Detecting human-operated ransomware attacks with Microsoft Defender XDR | Microsoft Learn</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>4 marcos (CIS Microsoft 365 Foundations v7.0.0 · Rules 365 · CIS Microsoft 365 Foundations v6.0.1 · CIS Microsoft Azure Foundations v6.0.0)</strong></td>
+                  <td>
+                    Estándar internacional de configuración segura evaluado sobre el tenant.<br>
+                    <a href="https://www.cisecurity.org/benchmarks" target="_blank" rel="noopener noreferrer">Center for Internet Security (CIS) Benchmarks</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+              </td></tr></tbody>
+              <tfoot><tr><td><div class="exec-print-margin-bottom"></div></td></tr></tfoot>
+            </table>
+          </section>
+        </div>
+  </div>
+  <script>
+    (function() {
+      const origTitle = document.title;
+      window.addEventListener('beforeprint', function() { document.title = ' '; });
+      window.addEventListener('afterprint', function() { document.title = origTitle; });
+    })();
+  </script>
+  
+</body>
+</html>

@@ -1120,6 +1120,22 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
   line-height: 1.62;
 }
 
+.exec-print-frame {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.exec-print-frame > thead > tr > td,
+.exec-print-frame > tbody > tr > td,
+.exec-print-frame > tfoot > tr > td {
+  padding: 0;
+  border: none;
+}
+.exec-print-margin-top,
+.exec-print-margin-bottom {
+  height: 0;
+}
+
 .exec-h2 {
   font-family: 'ITC Avant Garde Pro MD', 'Century Gothic', 'Segoe UI', sans-serif;
   font-size: 1.38rem;
@@ -1229,36 +1245,297 @@ code { font-family: Consolas, 'Cascadia Code', monospace; font-size: 0.92em; col
 }
 
 @media print {
-  @page { size: letter; margin: 14mm; }
-  .bg-stage, .no-print, .topbar, .topbar-actions, .filter-bar, .workload-filter-strip, .nav-tabs, .report-subtabs {
+  /* margin: 0 elimina automaticamente encabezados (fecha/hora/titulo) y pies de pagina (localhost:3650 / file://) del navegador */
+  @page {
+    size: letter;
+    margin: 0 !important;
+  }
+
+  .bg-stage,
+  .no-print,
+  .topbar,
+  .topbar-actions,
+  .exec-toolbar,
+  .exec-standalone-bar,
+  .filter-bar,
+  .workload-filter-strip,
+  .nav-tabs,
+  .report-subtabs,
+  #view-dashboard > .glass-panel,
+  .exec-cover-footer {
     display: none !important;
   }
-  body { background: #ffffff !important; color: #111827 !important; }
-  .app-shell { padding: 0 !important; max-width: 100% !important; }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-shell {
+    padding: 14mm 16mm !important;
+    max-width: 100% !important;
+  }
+
+  body.printing-exec-doc .app-shell,
+  body.exec-subtab-active .app-shell {
+    padding: 0 !important;
+  }
 
   /* Al imprimir el Informe Ejecutivo, ocultar las tarjetas oscuras superiores del dashboard */
   body.printing-exec-doc #view-dashboard > .glass-panel,
   body.printing-exec-doc .report-hero,
   body.printing-exec-doc .kpi-grid,
-  body.printing-exec-doc .charts-row {
+  body.printing-exec-doc .charts-row,
+  body.exec-subtab-active #view-dashboard > .glass-panel,
+  body.exec-subtab-active .report-hero,
+  body.exec-subtab-active .kpi-grid,
+  body.exec-subtab-active .charts-row {
     display: none !important;
   }
 
-  .exec-document-canvas { gap: 0 !important; }
+  .exec-document-canvas {
+    gap: 0 !important;
+    display: block !important;
+  }
+
   .exec-page {
     width: 100% !important;
+    max-width: 100% !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    padding: 8mm 6mm !important;
+    margin: 0 !important;
   }
+
   .exec-cover-page {
-    min-height: 245mm !important;
+    height: 98vh !important;
+    min-height: 98vh !important;
+    max-height: 98vh !important;
+    padding: 22mm 20mm !important;
+    box-sizing: border-box !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
     page-break-after: always !important;
     break-after: page !important;
   }
+
+  .exec-body-page {
+    padding: 0 18mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .exec-print-margin-top,
+  .exec-print-margin-bottom {
+    height: 16mm !important;
+  }
+
   .exec-table tr {
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  .finding-details { display: block !important; }
+
+  .finding-details {
+    display: block !important;
+  }
+
+  body.printing-exec-doc #aiModuleShell .ai-no-print,
+  .ai-no-print {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   CONMUTADOR DE MODULO Y ESTILOS DEL MODULO ASSESSMENT DE IA (COPILOT)
+   ========================================================================== */
+.module-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(8, 12, 19, 0.72);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.module-switch-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+
+.module-switch-btn:hover {
+  color: var(--text-main);
+}
+
+.module-switch-btn.active {
+  background: rgba(201, 162, 90, 0.16);
+  color: #f6f3ee;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 90, 0.36);
+}
+
+.ai-studio-view {
+  display: none;
+}
+
+.ai-studio-view.active {
+  display: block;
+}
+
+.ai-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ai-folder-chip {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-folder-chip code {
+  font-size: 0.76rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ai-folder-chip span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ai-limit-banner {
+  background: rgba(201, 162, 90, 0.08);
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid rgba(201, 162, 90, 0.2);
+  border-right: 1px solid rgba(201, 162, 90, 0.2);
+  border-bottom: 1px solid rgba(201, 162, 90, 0.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 0.81rem;
+  color: #e7dfd1;
+}
+
+.ai-limit-banner strong {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.ai-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.ai-st-disponible {
+  background: rgba(95, 147, 122, 0.16);
+  color: #9ecbb5;
+  border-color: rgba(95, 147, 122, 0.35);
+}
+
+.ai-st-parcial {
+  background: rgba(184, 154, 85, 0.16);
+  color: #dfd09e;
+  border-color: rgba(184, 154, 85, 0.35);
+}
+
+.ai-st-no_accesible {
+  background: rgba(181, 84, 76, 0.16);
+  color: #e0a09b;
+  border-color: rgba(181, 84, 76, 0.35);
+}
+
+.ai-st-licencia_por_verificar {
+  background: rgba(95, 134, 168, 0.16);
+  color: #aac7e2;
+  border-color: rgba(95, 134, 168, 0.35);
+}
+
+.ai-st-sin_evidencia,
+.ai-st-no_aplica {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  border-color: var(--line);
+}
+
+.ai-block-card {
+  padding: 22px;
+  margin-bottom: 16px;
+}
+
+.ai-checklist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.ai-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.ai-checklist-item.checked {
+  border-color: rgba(95, 147, 122, 0.45);
+  background: rgba(95, 147, 122, 0.08);
+}
+
+.ai-finding-editor-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.textarea-input {
+  width: 100%;
+  background: rgba(7, 11, 18, 0.65);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.83rem;
+  padding: 9px 12px;
+  resize: vertical;
+  min-height: 62px;
+}
+
+.textarea-input:focus {
+  outline: none;
+  border-color: var(--accent);
 }

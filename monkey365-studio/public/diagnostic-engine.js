@@ -11,6 +11,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function cleanVisualFramework(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/monkey\s*365(\s+for\s+entra\s+id)?(\s+v[0-9.]+)?/gi, 'Rules 365')
+      .replace(/monkey\s+entra(\s+v[0-9.]+)?/gi, 'Rules 365');
+  }
+
   // Catalogo experto de patrones de riesgo (agrupa hallazgos tecnicos afines en brechas de negocio)
   const RISK_CLUSTERS = [
     {
@@ -331,11 +338,13 @@
         ? 'Adicionalmente, se detectó operación bajo un esquema de sincronización de identidad híbrida (Entra Connect), lo que exige resguardar tanto los privilegios en la nube como la superficie de identidad local.'
         : 'Se recomienda alinear las políticas de identidad, acceso a datos y protección contra amenazas al alcance máximo del licenciamiento contratado.');
 
+    const cleanFrameworkSummary = cleanVisualFramework(report.frameworkSummary);
+
     const panoramaP2 =
-      `La evaluación toma como referencia los controles de seguridad de ${report.frameworkSummary || 'CIS Benchmark'} en alineación con Microsoft Secure Score, la métrica de referencia que mide la postura de seguridad en la nube, permite compararse frente a organizaciones similares e identifica brechas prioritarias de mitigación.`;
+      `La evaluación toma como referencia los controles de seguridad de ${cleanFrameworkSummary || 'Rules 365 y CIS Benchmark'} en alineación con Microsoft Secure Score, la métrica de referencia que mide la postura de seguridad en la nube, permite compararse frente a organizaciones similares e identifica brechas prioritarias de mitigación.`;
 
     const scoreInterpretation =
-      `Índice de controles preventivos y de detección cumplidos durante la auditoría (${passed.length} controles aprobados de ${totalEval} evaluados), alineado a la metodología de Microsoft Secure Score y ${report.frameworkSummary || 'CIS'}. Un mayor porcentaje refleja menor superficie de exposición. ` +
+      `Índice de controles preventivos y de detección cumplidos durante la auditoría (${passed.length} controles aprobados de ${totalEval} evaluados), alineado a la metodología de Microsoft Secure Score y ${cleanFrameworkSummary || 'Rules 365 / CIS'}. Un mayor porcentaje refleja menor superficie de exposición. ` +
       (domainParts.length ? `El desglose actual por dominio muestra: ${domainParts.join(', ')}.` : '');
 
     const statusInterpretation =
@@ -385,12 +394,10 @@
 
   function renderExecutiveDocument(container, report, options = {}) {
     const syn = buildExecutiveSynthesis(report);
+    const cleanFrameworkSummary = cleanVisualFramework(report.frameworkSummary);
     const compucadLogoSrc = options.compucadLogoLightSrc || '/compucad-logo-light.png';
     const clientLogoSrc = report.clientLogo || '';
     const canUploadClientLogo = typeof options.onUploadClientLogo === 'function' && !options.standalone;
-    const formattedDate = report.createdAt
-      ? new Date(report.createdAt).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
-      : '';
 
     container.innerHTML = `
       <div class="exec-report-wrapper">
@@ -435,16 +442,15 @@
                 }
               </div>
             </div>
-
-            <div class="exec-cover-footer">
-              <span data-editable="1">${esc(report.name)} · ${esc(formattedDate)}</span>
-            </div>
           </section>
 
           <!-- ================================================================
                HOJA 2+: DIAGNOSTICO EJECUTIVO
                ================================================================ -->
           <section class="exec-page exec-body-page">
+            <table class="exec-print-frame">
+              <thead><tr><td><div class="exec-print-margin-top"></div></td></tr></thead>
+              <tbody><tr><td class="exec-print-body-cell">
             <h2 class="exec-h2" data-editable="1">Panorama Actual</h2>
             <p class="exec-p" data-editable="1">${esc(syn.panoramaP1)}</p>
             <p class="exec-p" data-editable="1">${esc(syn.panoramaP2)}</p>
@@ -546,13 +552,16 @@
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>${esc(report.frameworkSummary || 'CIS Benchmarks')}</strong></td>
+                  <td><strong>${esc(cleanFrameworkSummary || 'Rules 365 / CIS Benchmarks')}</strong></td>
                   <td>
                     Estándar internacional de configuración segura evaluado sobre el tenant.<br />
                     <a href="https://www.cisecurity.org/benchmarks" target="_blank" rel="noopener noreferrer">Center for Internet Security (CIS) Benchmarks</a>
                   </td>
                 </tr>
               </tbody>
+            </table>
+              </td></tr></tbody>
+              <tfoot><tr><td><div class="exec-print-margin-bottom"></div></td></tr></tfoot>
             </table>
           </section>
         </div>
@@ -579,9 +588,14 @@
     const printBtn = container.querySelector('[data-role="print-exec-pdf"]');
     if (printBtn) {
       printBtn.addEventListener('click', () => {
+        const prevTitle = document.title;
+        document.title = ' ';
         document.body.classList.add('printing-exec-doc');
         window.print();
-        setTimeout(() => document.body.classList.remove('printing-exec-doc'), 600);
+        setTimeout(() => {
+          document.body.classList.remove('printing-exec-doc');
+          document.title = prevTitle;
+        }, 600);
       });
     }
 
