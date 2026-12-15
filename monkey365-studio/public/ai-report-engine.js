@@ -107,6 +107,28 @@
     const checklistDoneCount = (data.closingChecklist || []).filter((c) => c.checked).length;
     const checklistTotal = (data.closingChecklist || []).length || 7;
 
+    // Recopilar capturas de pantalla / imagenes adjuntas en los bloques B1..B7
+    const visualEvidences = [];
+    for (const b of data.blocks || []) {
+      for (const att of b.attachments || []) {
+        const isImg = att.isImage || /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(String(att.fileName || att.originalName || ''));
+        if (isImg) {
+          const imgSrc = att.embeddedDataUri ||
+            `/api/ai/assessments/${encodeURIComponent(data.id)}/file/${encodeURIComponent(b.folder)}/${encodeURIComponent(att.fileName)}`;
+          visualEvidences.push({
+            blockId: b.blockId,
+            evidenceId: b.evidenceId,
+            blockTitle: b.title,
+            folder: b.folder,
+            fileName: att.originalName || att.fileName,
+            uploadedAt: att.uploadedAt || '',
+            note: att.note || '',
+            imgSrc
+          });
+        }
+      }
+    }
+
     container.innerHTML = `
       <div class="exec-report-wrapper">
         ${!options.standaloneDocOnly ? `
@@ -343,6 +365,30 @@
                   </tbody>
                 </table>
 
+                ${visualEvidences.length > 0 ? `
+                  <!-- ANEXO VISUAL DE EVIDENCIAS GRAFICAS (CAPTURAS) -->
+                  <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">Anexo Visual. Capturas y Evidencias Gráficas Registradas</h2>
+                  <p class="exec-p" data-editable="1">
+                    Respaldo visual minimizado capturado directamente en los portales administrativos en cumplimiento de las restricciones de exportación y solo lectura.
+                  </p>
+                  <div class="exec-visual-grid">
+                    ${visualEvidences.map((ve) => `
+                      <div class="exec-visual-card">
+                        <div class="exec-visual-head">
+                          <div>
+                            <strong>[${esc(ve.evidenceId)} · ${esc(ve.blockId)}. ${esc(ve.blockTitle)}]</strong>
+                            <span style="color:#475569;margin-left:6px;" data-editable="1">${esc(ve.note || ve.fileName)}</span>
+                          </div>
+                          <span style="font-size:0.73rem;color:#64748b;">${esc(ve.folder)} · ${esc(ve.uploadedAt)}</span>
+                        </div>
+                        <div class="exec-visual-img-wrap">
+                          <img src="${esc(ve.imgSrc)}" alt="${esc(ve.fileName)}" />
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
                 <!-- 7. ANEXO A: BITACORA Y ANEXO C: REFERENCIAS OFICIALES -->
                 <h2 class="exec-h2" style="margin-top:26px;" data-editable="1">Anexo A. Bitácora de Recopilación</h2>
                 <table class="exec-table">
@@ -395,10 +441,12 @@
     const docRoot = container.querySelector('[data-role="ai-editable-root"]');
     const editBtn = container.querySelector('[data-role="ai-toggle-edit"]');
     let editing = false;
+    let hasManualEdits = false;
 
     if (editBtn) {
       editBtn.addEventListener('click', () => {
         editing = !editing;
+        if (editing) hasManualEdits = true;
         docRoot.classList.toggle('exec-editing', editing);
         docRoot.querySelectorAll('[data-editable="1"]').forEach((el) => {
           el.contentEditable = editing ? 'true' : 'false';
@@ -436,7 +484,7 @@
     const exportHtmlBtn = container.querySelector('[data-role="ai-export-html"]');
     if (exportHtmlBtn && typeof options.onExportHtml === 'function') {
       exportHtmlBtn.addEventListener('click', () => {
-        options.onExportHtml(docRoot.innerHTML);
+        options.onExportHtml(hasManualEdits ? docRoot.innerHTML : '');
       });
     }
   }

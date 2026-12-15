@@ -1016,9 +1016,29 @@ function createAiAssessmentManager({ aiScansDir, slugify }) {
     return data;
   }
 
+  function detectMimeType(fileName, rawDataUri = '') {
+    const m = String(rawDataUri || '').match(/^data:([^;,]+)[;,]/i);
+    if (m) return m[1].toLowerCase();
+    const ext = path.extname(String(fileName || '')).toLowerCase();
+    const map = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.webp': 'image/webp',
+      '.gif': 'image/gif',
+      '.bmp': 'image/bmp',
+      '.svg': 'image/svg+xml',
+      '.csv': 'text/csv; charset=utf-8',
+      '.pdf': 'application/pdf',
+      '.json': 'application/json; charset=utf-8',
+      '.txt': 'text/plain; charset=utf-8'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
   function addEvidenceAttachment(id, { blockId, fileName, base64Data, portalFilter, note }) {
     if (id === demoAssessment.id) {
-      throw new Error('Crea un expediente real para adjuntar archivos en las carpetas 01_Uso..07_Agentes.');
+      throw new Error('Crea un expediente real para adjuntar archivos o capturas en las carpetas 01_Uso..07_Agentes.');
     }
     const dir = findExpeditionDirById(id);
     if (!dir) throw new Error('Expediente no encontrado.');
@@ -1027,7 +1047,11 @@ function createAiAssessmentManager({ aiScansDir, slugify }) {
     const block = (data.blocks || []).find((b) => b.blockId === blockId);
     if (!block) throw new Error(`Bloque ${blockId} inválido.`);
 
-    const safeFileName = `${block.evidenceId}_${Date.now()}_${String(fileName || 'evidencia.bin').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const mimeType = detectMimeType(fileName, base64Data);
+    const isImage = mimeType.startsWith('image/');
+    const defaultName = isImage ? 'captura.png' : 'evidencia.bin';
+    const cleanOrig = String(fileName || defaultName).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const safeFileName = `${block.evidenceId}_${Date.now()}_${cleanOrig}`;
     const targetFolder = path.join(dir, block.folder);
     ensureDir(targetFolder);
 
@@ -1041,9 +1065,13 @@ function createAiAssessmentManager({ aiScansDir, slugify }) {
     block.attachments = block.attachments || [];
     block.attachments.push({
       fileName: safeFileName,
-      originalName: fileName,
+      originalName: fileName || defaultName,
+      mimeType,
+      isImage,
+      folder: block.folder,
       sizeBytes: buf.length,
       uploadedAt: nowStamp,
+      portalFilter: portalFilter || `${block.portalRoute} · ${block.filterApplied}`,
       note: note || ''
     });
     block.capturedAt = new Date().toISOString();
@@ -1057,12 +1085,72 @@ function createAiAssessmentManager({ aiScansDir, slugify }) {
       block: block.blockId,
       portalFilter: portalFilter || `${block.portalRoute} · ${block.filterApplied}`,
       evidence: `${block.evidenceId} (${block.folder}/${safeFileName})`,
-      observation: note || `Evidencia adjuntada manualmente en carpeta ${block.folder}.`
+      observation: note || `${isImage ? 'Captura visual' : 'Archivo de evidencia'} registrado en carpeta ${block.folder}.`
     });
 
     data.updatedAt = new Date().toISOString();
     syncExpeditionDiskFiles(dir, data);
     return data;
+  }
+
+  function removeEvidenceAttachment(id, { blockId, fileName }) {
+    if (id === demoAssessment.id) {
+      throw new Error('El expediente Demo es de solo lectura.');
+    }
+    const dir = findExpeditionDirById(id);
+    if (!dir) throw new Error('Expediente no encontrado.');
+    const data = JSON.parse(fs.readFileSync(path.join(dir, 'assessment-ia.json'), 'utf8'));
+
+    const block = (data.blocks || []).find((b) => b.blockId === blockId);
+    if (!block) throw new Error(`Bloque ${blockId} inválido.`);
+
+    const safeBase = path.basename(String(fileName || ''));
+    const fileFull = path.join(dir, block.folder, safeBase);
+    if (safeBase && fs.existsSync(fileFull) && fs.statSync(fileFull).isFile()) {
+      fs.unlinkSync(fileFull);
+    }
+
+    block.attachments = (block.attachments || []).filter((a) => a.fileName !== safeBase);
+    data.updatedAt = new Date().toISOString();
+    syncExpeditionDiskFiles(dir, data);
+    return data;
+  }
+
+  function readEvidenceFile(id, folder, fileName) {
+    const dir = findExpeditionDirById(id);
+    if (!dir) return null;
+    const validFolders = new Set(OFFICIAL_FOLDERS.map((f) => f.code));
+    if (!validFolders.has(folder)) return null;
+    const safeBase = path.basename(String(fileName || ''));
+    if (!safeBase) return null;
+    const fullPath = path.join(dir, folder, safeBase);
+    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) return null;
+    return {
+      buffer: fs.readFileSync(fullPath),
+      mimeType: detectMimeType(safeBase)
+    };
+  }
+
+  function enrichWithEmbeddedImages(id, assessmentObj) {
+    if (!assessmentObj || id === demoAssessment.id) return assessmentObj;
+    const dir = findExpeditionDirById(id);
+    if (!dir) return assessmentObj;
+
+    const cloned = JSON.parse(JSON.stringify(assessmentObj));
+    for (const block of cloned.blocks || []) {
+      for (const att of block.attachments || []) {
+        const mime = att.mimeType || detectMimeType(att.fileName);
+        if (att.isImage || mime.startsWith('image/')) {
+          const fp = path.join(dir, block.folder, path.basename(att.fileName));
+          if (fs.existsSync(fp)) {
+            const b64 = fs.readFileSync(fp).toString('base64');
+            att.embeddedDataUri = `data:${mime};base64,${b64}`;
+            att.isImage = true;
+          }
+        }
+      }
+    }
+    return cloned;
   }
 
   function saveFinalReportToExpedition(id, htmlContent) {
@@ -1123,6 +1211,9 @@ function createAiAssessmentManager({ aiScansDir, slugify }) {
     applyCollectedPayload,
     updateAssessment,
     addEvidenceAttachment,
+    removeEvidenceAttachment,
+    readEvidenceFile,
+    enrichWithEmbeddedImages,
     saveFinalReportToExpedition,
     buildExpeditionZip,
     deleteAssessment

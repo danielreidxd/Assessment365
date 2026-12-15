@@ -971,9 +971,19 @@ function generateStandaloneAiReportHtml(aiData, customDocInnerHtml = '') {
   const safeTitle = String(aiData?.name || 'Assessment de Seguridad y Gobierno Microsoft 365 Copilot')
     .replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 
-  const resolvedCustomHtml = customDocInnerHtml
+  let resolvedCustomHtml = customDocInnerHtml
     ? customDocInnerHtml.replace(/src="\/compucad-logo-light\.png"/g, `src="${lightLogoDataUri}"`)
     : '';
+  if (resolvedCustomHtml && aiData?.blocks) {
+    for (const blk of aiData.blocks) {
+      for (const att of blk.attachments || []) {
+        if (att.embeddedDataUri) {
+          const apiUrl = `/api/ai/assessments/${encodeURIComponent(aiData.id)}/file/${encodeURIComponent(blk.folder)}/${encodeURIComponent(att.fileName)}`;
+          resolvedCustomHtml = resolvedCustomHtml.split(`src="${apiUrl}"`).join(`src="${att.embeddedDataUri}"`);
+        }
+      }
+    }
+  }
   const safeJson = JSON.stringify(aiData || {}).replace(/<\/script/gi, '<\\/script');
 
   return `<!DOCTYPE html>
@@ -1032,7 +1042,13 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
-  '.svg': 'image/svg+xml'
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.csv': 'text/csv; charset=utf-8',
+  '.pdf': 'application/pdf'
 };
 
 function sendJson(res, status, data) {
@@ -1593,16 +1609,37 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true });
       }
 
+      if (req.method === 'GET' && subAction === 'file' && parts[2] && parts[3]) {
+        const folder = decodeURIComponent(parts[2]);
+        const fileName = decodeURIComponent(parts.slice(3).join('/'));
+        const fileObj = aiManager.readEvidenceFile(targetId, folder, fileName);
+        if (!fileObj) return sendJson(res, 404, { error: 'Archivo de evidencia no encontrado.' });
+        res.writeHead(200, {
+          'Content-Type': fileObj.mimeType,
+          'Content-Length': fileObj.buffer.length,
+          'Cache-Control': 'no-cache'
+        });
+        res.end(fileObj.buffer);
+        return;
+      }
+
       if (req.method === 'POST' && subAction === 'evidence-file') {
         const body = JSON.parse(await readBody(req));
         const updated = aiManager.addEvidenceAttachment(targetId, body);
         return sendJson(res, 200, updated);
       }
 
+      if (req.method === 'DELETE' && subAction === 'evidence-file') {
+        const body = JSON.parse(await readBody(req));
+        const updated = aiManager.removeEvidenceAttachment(targetId, body);
+        return sendJson(res, 200, updated);
+      }
+
       if (req.method === 'POST' && subAction === 'export-html') {
         const body = JSON.parse(await readBody(req) || '{}');
-        const aiData = body.assessment || aiManager.loadAssessmentById(targetId, clientManager);
-        if (!aiData) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+        const rawAiData = body.assessment || aiManager.loadAssessmentById(targetId, clientManager);
+        if (!rawAiData) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+        const aiData = aiManager.enrichWithEmbeddedImages(targetId, rawAiData);
 
         const html = generateStandaloneAiReportHtml(aiData, body.customDocHtml || '');
         aiManager.saveFinalReportToExpedition(targetId, html);
@@ -1615,8 +1652,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'GET' && subAction === 'export-zip') {
-        const aiData = aiManager.loadAssessmentById(targetId, clientManager);
-        if (!aiData) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+        const rawAiData = aiManager.loadAssessmentById(targetId, clientManager);
+        if (!rawAiData) return sendJson(res, 404, { error: 'Expediente de IA no encontrado.' });
+        const aiData = aiManager.enrichWithEmbeddedImages(targetId, rawAiData);
 
         const html = generateStandaloneAiReportHtml(aiData, '');
         const { buffer, fileName } = aiManager.buildExpeditionZip(targetId, html);
