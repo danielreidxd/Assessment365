@@ -135,7 +135,9 @@ try {
     $nowIso = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
     $nowStamp = (Get-Date).ToString('yyyy-MM-dd HH:mm') + " ($tzLabel)"
 
-    $bitacora = New-Object System.Collections.Generic.List[object]
+    # Nota: Usamos arreglos nativos @() en vez de Generic.List[object] para evitar el bug
+    # del compilador DLR de Windows PowerShell 5.1 ("Los tipos de argumentos no coinciden")
+    $script:bitacora = @()
     $blocksOut = @{}
     $accessChecks = @{
         m365Admin  = 'Por verificar'
@@ -146,13 +148,13 @@ try {
 
     function Add-BitacoraEntry {
         param([string]$Block, [string]$PortalFilter, [string]$Evidence, [string]$Obs)
-        $bitacora.Add(@{
+        $script:bitacora += @{
             timestamp    = $nowStamp
             block        = $Block
             portalFilter = $PortalFilter
             evidence     = $Evidence
             observation  = $Obs
-        })
+        }
     }
 
     # -------------------------------------------------------------------------
@@ -163,8 +165,8 @@ try {
     $tenantIdDetected = if ($cfg.tenantId) { [string]$cfg.tenantId } else { 'N/A' }
 
     $orgRes = Invoke-ReadOnlyGraphGet -Uri 'https://graph.microsoft.com/v1.0/organization?$select=id,displayName,verifiedDomains' -AccessToken $accessToken
-    if ($orgRes.Ok -and $orgRes.Data.value -and $orgRes.Data.value.Count -gt 0) {
-        $orgObj = $orgRes.Data.value[0]
+    if ($orgRes.Ok -and $orgRes.Data.value -and @($orgRes.Data.value).Count -gt 0) {
+        $orgObj = @($orgRes.Data.value)[0]
         if ($orgObj.displayName) { $tenantName = [string]$orgObj.displayName }
         if ($orgObj.id) { $tenantIdDetected = [string]$orgObj.id }
         Add-BitacoraEntry -Block '00_Control' -PortalFilter 'Graph GET /v1.0/organization' -Evidence '00_Control/alcance_y_control.json' -Obs "Organizacion verificada en solo lectura: $tenantName ($tenantIdDetected)."
@@ -173,8 +175,8 @@ try {
     # -------------------------------------------------------------------------
     # B1. Uso y licenciamiento (E1 / 01_Uso)
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B1 · Uso y licenciamiento] Consultando SKUs contratados y metricas agregadas..."
-    $b1Summary = New-Object System.Collections.Generic.List[object]
+    Write-Output "[AI-STUDIO] [B1 - Uso y licenciamiento] Consultando SKUs contratados y metricas agregadas..."
+    $b1Summary = @()
     $b1Status = 'sin_evidencia'
     $b1Limits = ''
 
@@ -190,38 +192,40 @@ try {
         if ($copilotSkus.Count -gt 0) {
             foreach ($cs in $copilotSkus) {
                 $enabled = if ($cs.prepaidUnits) { $cs.prepaidUnits.enabled } else { 0 }
-                $b1Summary.Add(@{
+                $b1Summary += @{
                     metric = "SKU $($cs.skuPartNumber)"
                     value  = "$enabled habilitadas / $($cs.consumedUnits) asignadas"
                     source = 'Graph GET /v1.0/subscribedSkus'
-                })
+                }
             }
         } else {
-            $b1Summary.Add(@{
+            $b1Summary += @{
                 metric = 'SKU Microsoft 365 Copilot'
                 value  = '0 licencias con identificador COPILOT visibles en subscribedSkus (licencia por verificar)'
                 source = 'Graph GET /v1.0/subscribedSkus'
-            })
+            }
         }
 
         $topBase = @($skus | Sort-Object consumedUnits -Descending | Select-Object -First 4 | ForEach-Object {
             "$($_.skuPartNumber) ($($_.consumedUnits) asignadas)"
         }) -join ', '
         if ($topBase) {
-            $b1Summary.Add(@{
+            $b1Summary += @{
                 metric = 'Principales licencias base del tenant'
                 value  = $topBase
                 source = 'Graph GET /v1.0/subscribedSkus (agregado sin PII)'
-            })
+            }
         }
 
-        $b1Summary.Add(@{
+        $p2Label = if ($entraP2.Count -gt 0) { 'Detectada' } else { 'Por verificar' }
+        $purvLabel = if ($purviewOrE5.Count -gt 0) { 'Detectada' } else { 'Por verificar' }
+        $samLabel = if ($samSkus.Count -gt 0) { 'Detectada' } else { 'Por verificar' }
+
+        $b1Summary += @{
             metric = 'Licencias de gobierno complementarias visibles'
-            value  = ("Entra P2/EMS: " + ($(if ($entraP2.Count -gt 0) { 'Detectada' } else { 'Por verificar' })) +
-                      " · Purview/E5 Compliance: " + ($(if ($purviewOrE5.Count -gt 0) { 'Detectada' } else { 'Por verificar' })) +
-                      " · SharePoint Adv. Mgmt: " + ($(if ($samSkus.Count -gt 0) { 'Detectada' } else { 'Por verificar' })))
+            value  = "Entra P2/EMS: $p2Label | Purview/E5 Compliance: $purvLabel | SharePoint Adv. Mgmt: $samLabel"
             source = 'Graph GET /v1.0/subscribedSkus'
-        })
+        }
 
         $b1Status = 'parcial'
         Add-BitacoraEntry -Block 'B1' -PortalFilter 'Graph GET /v1.0/subscribedSkus' -Evidence 'E1 (01_Uso/evidencia_E1.json)' -Obs "Inventario agregado de $($skus.Count) SKUs obtenido sin listar usuarios."
@@ -236,13 +240,17 @@ try {
     $usageRes = Invoke-ReadOnlyGraphGet -Uri "https://graph.microsoft.com/beta/reports/getMicrosoft365CopilotUserCountSummary(period='D30')" -AccessToken $accessToken
     if ($usageRes.Ok -and $usageRes.Data) {
         $b1Status = 'disponible'
-        $rawUsageJson = ($usageRes.Data | ConvertTo-Json -Depth 4 -Compress)
-        $previewLen = [Math]::Min(240, $rawUsageJson.Length)
-        $b1Summary.Add(@{
+        $rawUsageText = if ($usageRes.Data -is [string]) {
+            ($usageRes.Data -replace '[\r\n]+', ' | ').Trim()
+        } else {
+            [string]($usageRes.Data | ConvertTo-Json -Depth 4 -Compress)
+        }
+        $previewLen = [Math]::Min([int]240, [int]$rawUsageText.Length)
+        $b1Summary += @{
             metric = 'Reporte agregado de uso Copilot (30 dias)'
-            value  = "Disponible en lectura agregada (" + $rawUsageJson.Substring(0, $previewLen) + ")"
+            value  = "Disponible en lectura agregada (" + $rawUsageText.Substring(0, $previewLen) + ")"
             source = "Graph GET /beta/reports/getMicrosoft365CopilotUserCountSummary(period='D30')"
-        })
+        }
         Add-BitacoraEntry -Block 'B1' -PortalFilter "Graph Reports CopilotUserCountSummary (D30)" -Evidence 'E1 (01_Uso/evidencia_E1.json)' -Obs 'Metricas agregadas de adopcion Copilot consultadas sin PII.'
     } else {
         if ($usageRes.StatusCode -in @(401, 403)) {
@@ -256,14 +264,14 @@ try {
         status      = $b1Status
         capturedAt  = $nowIso
         limitations = $b1Limits
-        autoSummary = @($b1Summary)
+        autoSummary = $b1Summary
     }
 
     # -------------------------------------------------------------------------
     # B2. Auditoria de Copilot (E2 / 02_Auditoria) - Solo busquedas existentes
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B2 · Auditoria de Copilot] Verificando consultas existentes en Purview Audit (sin extraer prompts)..."
-    $b2Summary = New-Object System.Collections.Generic.List[object]
+    Write-Output "[AI-STUDIO] [B2 - Auditoria de Copilot] Verificando consultas existentes en Purview Audit (sin extraer prompts)..."
+    $b2Summary = @()
     $b2Status = 'sin_evidencia'
     $b2Limits = 'No se lanzaron busquedas nuevas ni se extrajo contenido de prompts.'
 
@@ -272,11 +280,11 @@ try {
         $accessChecks['purview'] = 'Verificado (Lectura Audit Graph)'
         $qList = @($auditQueriesRes.Data.value)
         $copilotQueries = @($qList | Where-Object { ($_.displayName -match 'Copilot') -or (($_.recordTypeFilters -join ',') -match 'Copilot') })
-        $b2Summary.Add(@{
+        $b2Summary += @{
             metric = 'Consultas previas visibles en Purview Audit API'
             value  = "$($qList.Count) consultas recientes encontradas ($($copilotQueries.Count) asociadas a CopilotInteraction)"
             source = 'Graph GET /beta/security/auditLog/queries'
-        })
+        }
         $b2Status = if ($copilotQueries.Count -gt 0) { 'disponible' } else { 'parcial' }
         Add-BitacoraEntry -Block 'B2' -PortalFilter 'Graph GET /beta/security/auditLog/queries?$top=10' -Evidence 'E2 (02_Auditoria/evidencia_E2.json)' -Obs "Consultadas $($qList.Count) busquedas preexistentes sin iniciar escaneos nuevos."
     } elseif ($auditQueriesRes.StatusCode -in @(401, 403)) {
@@ -293,32 +301,33 @@ try {
         status      = $b2Status
         capturedAt  = $nowIso
         limitations = $b2Limits
-        autoSummary = @($b2Summary)
+        autoSummary = $b2Summary
     }
 
     # -------------------------------------------------------------------------
     # B3. DSPM for AI (E3 / 03_DSPM) - Sin API publica completa; guia documental
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B3 · DSPM for AI] Registrando control de no-activacion de escaneos nuevos..."
+    Write-Output "[AI-STUDIO] [B3 - DSPM for AI] Registrando control de no-activacion de escaneos nuevos..."
+    $b3Summary = @(
+        @{
+            metric = 'Modo de evaluacion DSPM for AI'
+            value  = 'Pendiente de captura visual del panel existente en Purview (no se activaron politicas ni evaluaciones)'
+            source = 'Procedimiento estandar B3 (Solo lectura)'
+        }
+    )
     $blocksOut['B3'] = @{
         status      = 'licencia_por_verificar'
         capturedAt  = $nowIso
         limitations = 'Microsoft Purview DSPM for AI no expone sus paneles visuales en Graph publico; requiere validacion visual de solo lectura en el portal Purview sin iniciar analisis nuevos.'
-        autoSummary = @(
-            @{
-                metric = 'Modo de evaluacion DSPM for AI'
-                value  = 'Pendiente de captura visual del panel existente en Purview (no se activaron politicas ni evaluaciones)'
-                source = 'Procedimiento estandar B3 (Solo lectura)'
-            }
-        )
+        autoSummary = $b3Summary
     }
     Add-BitacoraEntry -Block 'B3' -PortalFilter 'Microsoft Purview > DSPM for AI' -Evidence 'E3 (03_DSPM/evidencia_E3.json)' -Obs 'Pendiente de evidencia visual del portal existente; no se ejecutaron analisis nuevos.'
 
     # -------------------------------------------------------------------------
     # B4. SharePoint y sobreexposicion (E4 / 04_SharePoint)
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B4 · SharePoint y sobreexposicion] Consultando postura global de comparticion y muestra minimizada de sitios..."
-    $b4Summary = New-Object System.Collections.Generic.List[object]
+    Write-Output "[AI-STUDIO] [B4 - SharePoint y sobreexposicion] Consultando postura global de comparticion y muestra minimizada de sitios..."
+    $b4Summary = @()
     $b4Status = 'sin_evidencia'
     $b4Limits = ''
 
@@ -326,16 +335,17 @@ try {
     if ($spoSettingsRes.Ok -and $spoSettingsRes.Data) {
         $accessChecks['sharepoint'] = 'Verificado (Lectura de configuracion)'
         $sp = $spoSettingsRes.Data
-        $b4Summary.Add(@{
+        $b4Summary += @{
             metric = 'Capacidad de uso compartido externo (sharingCapability)'
-            value  = "$($sp.sharingCapability) · Recompartir por externos: $($sp.isResharingByExternalUsersEnabled)"
+            value  = "$($sp.sharingCapability) | Recompartir por externos: $($sp.isResharingByExternalUsersEnabled)"
             source = 'Graph GET /v1.0/admin/sharepoint/settings'
-        })
-        $b4Summary.Add(@{
+        }
+        $idleEn = if ($sp.idleSessionSignOut) { $sp.idleSessionSignOut.isEnabled } else { 'N/A' }
+        $b4Summary += @{
             metric = 'Restriccion de dominios externos y cierre por inactividad'
-            value  = "Modo dominio: $($sp.sharingDomainRestrictionMode) · IdleSignOut: $($sp.idleSessionSignOut.isEnabled)"
+            value  = "Modo dominio: $($sp.sharingDomainRestrictionMode) | IdleSignOut: $idleEn"
             source = 'Graph GET /v1.0/admin/sharepoint/settings'
-        })
+        }
         $b4Status = 'parcial'
         Add-BitacoraEntry -Block 'B4' -PortalFilter 'Graph GET /v1.0/admin/sharepoint/settings' -Evidence 'E4 (04_SharePoint/evidencia_E4.json)' -Obs "Configuracion global de comparticion leida ($($sp.sharingCapability))."
     } elseif ($spoSettingsRes.StatusCode -in @(401, 403)) {
@@ -353,11 +363,12 @@ try {
             $_.lastModifiedDateTime -and ([datetime]$_.lastModifiedDateTime -lt $cutoffInactive)
         }).Count
 
-        $b4Summary.Add(@{
+        $siteRangeEnd = '{0:D2}' -f $sitesArr.Count
+        $b4Summary += @{
             metric = 'Muestra minimizada de sitios accesibles'
-            value  = "$($sitesArr.Count) sitios muestreados (SITE-01 a SITE-$('{0:D2}' -f $sitesArr.Count)); $inactiveCount sin modificacion en >180 dias"
+            value  = "$($sitesArr.Count) sitios muestreados (SITE-01 a SITE-$siteRangeEnd); $inactiveCount sin modificacion en >180 dias"
             source = 'Graph GET /v1.0/sites (identificadores minimizados, sin abrir archivos)'
-        })
+        }
         if ($b4Status -ne 'no_accesible') { $b4Status = 'disponible' }
         $b4Limits = ($b4Limits + ' Reportes DAG avanzados sujetos a disponibilidad de SharePoint Advanced Management en el portal.').Trim()
     }
@@ -366,14 +377,14 @@ try {
         status      = $b4Status
         capturedAt  = $nowIso
         limitations = $b4Limits
-        autoSummary = @($b4Summary)
+        autoSummary = $b4Summary
     }
 
     # -------------------------------------------------------------------------
     # B5. Proteccion y cumplimiento - Purview (E5 / 05_Purview)
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B5 · Proteccion y cumplimiento] Consultando etiquetas de sensibilidad visibles..."
-    $b5Summary = New-Object System.Collections.Generic.List[object]
+    Write-Output "[AI-STUDIO] [B5 - Proteccion y cumplimiento] Consultando etiquetas de sensibilidad visibles..."
+    $b5Summary = @()
     $b5Status = 'sin_evidencia'
     $b5Limits = ''
 
@@ -385,11 +396,12 @@ try {
         $lbls = @($labelsRes.Data.value)
         $activeLbls = @($lbls | Where-Object { $_.isActive -eq $true })
         $namesPreview = @($activeLbls | Select-Object -First 6 | ForEach-Object { $_.name }) -join ', '
-        $b5Summary.Add(@{
+        $namesSuffix = if ($namesPreview) { ": $namesPreview" } else { '' }
+        $b5Summary += @{
             metric = 'Etiquetas de sensibilidad visibles en Information Protection'
-            value  = "$($lbls.Count) definidas ($($activeLbls.Count) activas" + ($(if ($namesPreview) { ": $namesPreview" } else { '' })) + ")"
+            value  = "$($lbls.Count) definidas ($($activeLbls.Count) activas$namesSuffix)"
             source = 'Graph GET /beta/security/informationProtection/sensitivityLabels'
-        })
+        }
         $b5Status = 'parcial'
         $b5Limits = 'Verificar cobertura de politicas DLP para ubicacion Microsoft 365 Copilot y retencion en el portal Purview.'
         Add-BitacoraEntry -Block 'B5' -PortalFilter 'Graph GET /beta/security/informationProtection/sensitivityLabels' -Evidence 'E5 (05_Purview/evidencia_E5.json)' -Obs "$($lbls.Count) etiquetas de sensibilidad inventariadas sin abrir documentos."
@@ -406,14 +418,14 @@ try {
         status      = $b5Status
         capturedAt  = $nowIso
         limitations = $b5Limits
-        autoSummary = @($b5Summary)
+        autoSummary = $b5Summary
     }
 
     # -------------------------------------------------------------------------
     # B6. Identidad - Entra ID (E6 / 06_Identidad) - Sin PII innecesaria
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B6 · Identidad] Consultando Acceso Condicional, cobertura MFA agregada y conteo de roles..."
-    $b6Summary = New-Object System.Collections.Generic.List[object]
+    Write-Output "[AI-STUDIO] [B6 - Identidad] Consultando Acceso Condicional, cobertura MFA agregada y conteo de roles..."
+    $b6Summary = @()
     $b6Status = 'sin_evidencia'
     $b6Limits = ''
 
@@ -425,15 +437,15 @@ try {
         $roCount = @($pols | Where-Object { $_.state -eq 'enabledForReportingButNotEnforced' }).Count
         $disCount = @($pols | Where-Object { $_.state -eq 'disabled' }).Count
         $exclCount = @($pols | Where-Object {
-            ($_.conditions.users.excludeUsers -and $_.conditions.users.excludeUsers.Count -gt 0) -or
-            ($_.conditions.users.excludeGroups -and $_.conditions.users.excludeGroups.Count -gt 0)
+            ($_.conditions -and $_.conditions.users -and $_.conditions.users.excludeUsers -and @($_.conditions.users.excludeUsers).Count -gt 0) -or
+            ($_.conditions -and $_.conditions.users -and $_.conditions.users.excludeGroups -and @($_.conditions.users.excludeGroups).Count -gt 0)
         }).Count
 
-        $b6Summary.Add(@{
+        $b6Summary += @{
             metric = 'Directivas de Acceso Condicional'
             value  = "$($pols.Count) totales ($enCount activas, $roCount en Report-only, $disCount deshabilitadas; $exclCount con exclusiones configuradas)"
             source = 'Graph GET /v1.0/identity/conditionalAccess/policies'
-        })
+        }
         $b6Status = 'disponible'
         Add-BitacoraEntry -Block 'B6' -PortalFilter 'Graph GET /v1.0/identity/conditionalAccess/policies' -Evidence 'E6 (06_Identidad/evidencia_E6.json)' -Obs "$($pols.Count) directivas CA inventariadas ($enCount activas, $roCount report-only)."
     } elseif ($caRes.StatusCode -in @(401, 403)) {
@@ -453,11 +465,11 @@ try {
             $pwdLess = @($uRows | Where-Object { $_.isPasswordlessCapable -eq $true }).Count
             $pctMfa = [Math]::Round(($mfaReg / $uRows.Count) * 100, 1)
             $pctPwd = [Math]::Round(($pwdLess / $uRows.Count) * 100, 1)
-            $b6Summary.Add(@{
+            $b6Summary += @{
                 metric = 'Cobertura MFA observable (metrica agregada sin PII)'
-                value  = "$pctMfa% registrados en MFA ($mfaReg de $($uRows.Count) cuentas evaluadas) · $pctPwd% con metodo passwordless/fuerte"
+                value  = "$pctMfa% registrados en MFA ($mfaReg de $($uRows.Count) cuentas evaluadas) | $pctPwd% con metodo passwordless/fuerte"
                 source = 'Graph AuthMethods RegistrationDetails (solo conteos)'
-            })
+            }
             $b6Status = 'disponible'
         }
     }
@@ -469,14 +481,14 @@ try {
         } | ForEach-Object {
             $mCount = if ($_.members) { @($_.members).Count } else { 0 }
             "$($_.displayName): $mCount"
-        }) -join ' · '
+        }) -join ' | '
 
         if ($keyRoles) {
-            $b6Summary.Add(@{
+            $b6Summary += @{
                 metric = 'Conteo de roles privilegiados relevantes (sin datos personales)'
                 value  = $keyRoles
                 source = 'Graph GET /v1.0/directoryRoles (solo conteos)'
-            })
+            }
             if ($b6Status -eq 'sin_evidencia') { $b6Status = 'parcial' }
         }
     }
@@ -485,14 +497,14 @@ try {
         status      = $b6Status
         capturedAt  = $nowIso
         limitations = $b6Limits
-        autoSummary = @($b6Summary)
+        autoSummary = $b6Summary
     }
 
     # -------------------------------------------------------------------------
     # B7. Agentes y conectores (E7 / 07_Agentes)
     # -------------------------------------------------------------------------
-    Write-Output "[AI-STUDIO] [B7 · Agentes y conectores] Inventariando Graph Connectors y aplicaciones/agentes OAuth..."
-    $b7Summary = New-Object System.Collections.Generic.List[object]
+    Write-Output "[AI-STUDIO] [B7 - Agentes y conectores] Inventariando Graph Connectors y aplicaciones/agentes OAuth..."
+    $b7Summary = @()
     $b7Status = 'sin_evidencia'
     $b7Limits = ''
 
@@ -500,11 +512,12 @@ try {
     if ($connRes.Ok -and $connRes.Data.value) {
         $conns = @($connRes.Data.value)
         $connNames = @($conns | Select-Object -First 5 | ForEach-Object { "$($_.name) [$($_.state)]" }) -join ', '
-        $b7Summary.Add(@{
+        $connSuffix = if ($connNames) { ": $connNames" } else { '' }
+        $b7Summary += @{
             metric = 'Microsoft Graph Connectors visibles'
-            value  = "$($conns.Count) conector(es)" + ($(if ($connNames) { ": $connNames" } else { '' }))
+            value  = "$($conns.Count) conector(es)$connSuffix"
             source = 'Graph GET /v1.0/external/connections (sin abrir items indexados)'
-        })
+        }
         $b7Status = 'disponible'
         Add-BitacoraEntry -Block 'B7' -PortalFilter 'Graph GET /v1.0/external/connections' -Evidence 'E7 (07_Agentes/evidencia_E7.json)' -Obs "$($conns.Count) conectores externos inventariados en solo lectura."
     } elseif ($connRes.StatusCode -in @(401, 403)) {
@@ -518,11 +531,12 @@ try {
             $_.displayName -match 'Copilot|Agent|Bot|OpenAI|AI|ChatGPT|Anthropic|Power Virtual'
         })
         $previewAi = @($aiApps | Select-Object -First 5 | ForEach-Object { $_.displayName }) -join ', '
-        $b7Summary.Add(@{
+        $aiSuffix = if ($previewAi) { " ($previewAi)" } else { '' }
+        $b7Summary += @{
             metric = 'Service Principals / Apps relacionadas con Agentes, Bots o IA'
-            value  = "$($aiApps.Count) identificadas sobre muestra de $($allSp.Count) apps" + ($(if ($previewAi) { " ($previewAi)" } else { '' }))
+            value  = "$($aiApps.Count) identificadas sobre muestra de $($allSp.Count) apps$aiSuffix"
             source = 'Graph GET /v1.0/servicePrincipals'
-        })
+        }
         if ($b7Status -eq 'sin_evidencia') { $b7Status = 'parcial' }
         Add-BitacoraEntry -Block 'B7' -PortalFilter 'Graph GET /v1.0/servicePrincipals (filtro IA/Agentes/Bots)' -Evidence 'E7 (07_Agentes/evidencia_E7.json)' -Obs "$($aiApps.Count) integraciones vinculadas a IA/Bots inventariadas."
     } elseif ($spRes.StatusCode -in @(401, 403) -and $b7Status -eq 'sin_evidencia') {
@@ -534,7 +548,7 @@ try {
         status      = $b7Status
         capturedAt  = $nowIso
         limitations = $b7Limits
-        autoSummary = @($b7Summary)
+        autoSummary = $b7Summary
     }
 
     # -------------------------------------------------------------------------
@@ -546,7 +560,7 @@ try {
         collectedAt  = $nowIso
         accessChecks = $accessChecks
         blocks       = $blocksOut
-        bitacora     = @($bitacora)
+        bitacora     = $script:bitacora
     }
 
     $outJsonFile = Join-Path $OutputDir 'ai_collected_result.json'
